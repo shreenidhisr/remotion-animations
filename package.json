@@ -1,7 +1,7 @@
 {
   "name": "remotion-animations",
   "version": "1.0.0",
-  "description": "Remotion animations — HDFS explainer (render locally)",
+  "description": "Remotion animations — HDFS + graph cycle detection explainers",
   "private": true,
   "scripts": {
     "start": "npm run sounds && remotion studio",
