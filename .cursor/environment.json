@@ -1,0 +1,17 @@
+{
+  "name": "Remotion HDFS Animations",
+  "install": "./.cursor/cloud-agent-install.sh",
+  "terminals": [
+    {
+      "name": "Remotion Studio",
+      "command": "npx remotion studio --port 3000 --ipv4",
+      "description": "Remotion Studio preview server for the HDFS animation composition"
+    }
+  ],
+  "ports": [
+    {
+      "port": 3000,
+      "name": "Remotion Studio"
+    }
+  ]
+}
