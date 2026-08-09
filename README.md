@@ -1,6 +1,6 @@
 # Remotion Animations — HDFS Architecture
 
-Polished Remotion explainer for **HDFS**: rich SVG objects, Outfit / IBM Plex typography, spring motion, and the 5-scene storyboard timeline (2:00).
+Polished Remotion explainer for **HDFS**: **Lucide** standard SVG icons, Outfit / IBM Plex typography, spring motion, and the 5-scene storyboard timeline (2:00).
 
 **No video is committed.** Preview in Remotion Studio and render locally.
 
@@ -40,7 +40,7 @@ src/
   HDFSAnimation.tsx
   theme.ts
   scenes/StoryboardScenes.tsx
-  components/objects/HdfsObjects.tsx   # rich SVG cast
+  components/objects/HdfsObjects.tsx   # Lucide icons (Monitor, Database, HardDrive, Box, …)
   components/SceneChrome.tsx
 public/sounds/
 ```
