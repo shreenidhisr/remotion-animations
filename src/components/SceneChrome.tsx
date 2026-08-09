@@ -6,7 +6,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { COLORS } from "../theme";
+import { COLORS, FONT } from "../theme";
+import { HandText, PaperBackdrop, ScribbleLine, clamp01 } from "./HandSketch";
 
 /** Soft fade + slide for scene chrome */
 export const FadeSlide: React.FC<{
@@ -54,75 +55,62 @@ export const SceneChrome: React.FC<{
   step?: string;
 }> = ({ title, subtitle, children, step }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const header = spring({
-    frame,
-    fps,
-    config: { damping: 18, stiffness: 110 },
-  });
+  const titleProgress = clamp01(frame, 0, 28);
+  const subProgress = clamp01(frame, 18, 48);
+  const scribble = clamp01(frame, 22, 45);
 
   return (
     <AbsoluteFill
       style={{
         backgroundColor: COLORS.bg,
-        fontFamily: "IBM Plex Sans, sans-serif",
+        fontFamily: `${FONT.body}, cursive`,
         color: COLORS.ink,
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          top: 36,
-          left: 56,
-          right: 56,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          opacity: interpolate(header, [0, 1], [0, 1]),
-          transform: `translateY(${interpolate(header, [0, 1], [16, 0])}px)`,
-          zIndex: 2,
-        }}
+      <svg
+        width={1920}
+        height={1080}
+        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
       >
-        <div>
-          {step && (
-            <div
-              style={{
-                fontFamily: "IBM Plex Mono, monospace",
-                fontSize: 14,
-                color: COLORS.muted,
-                letterSpacing: 1,
-                marginBottom: 8,
-              }}
-            >
-              {step}
-            </div>
-          )}
-          <h1
-            style={{
-              margin: 0,
-              fontFamily: "Outfit, sans-serif",
-              fontSize: 42,
-              fontWeight: 700,
-              letterSpacing: -0.5,
-            }}
-          >
-            {title}
-          </h1>
-          {subtitle ? (
-            <p
-              style={{
-                margin: "10px 0 0",
-                fontSize: 20,
-                color: COLORS.muted,
-                maxWidth: 900,
-                lineHeight: 1.35,
-              }}
-            >
-              {subtitle}
-            </p>
-          ) : null}
-        </div>
-      </div>
+        <PaperBackdrop />
+        <HandText
+          x={56}
+          y={58}
+          text={step ?? ""}
+          color={COLORS.muted}
+          fontSize={22}
+          progress={clamp01(frame, 0, 18)}
+          fontFamily={`${FONT.label}, cursive`}
+        />
+        <HandText
+          x={56}
+          y={108}
+          text={title}
+          color={COLORS.ink}
+          fontSize={54}
+          progress={titleProgress}
+          fontFamily={`${FONT.display}, cursive`}
+          weight={700}
+        />
+        <ScribbleLine
+          x={56}
+          y={122}
+          width={Math.min(420, title.length * 18)}
+          progress={scribble}
+          color={COLORS.nameNode}
+        />
+        {subtitle ? (
+          <HandText
+            x={56}
+            y={158}
+            text={subtitle}
+            color={COLORS.muted}
+            fontSize={24}
+            progress={subProgress}
+            fontFamily={`${FONT.body}, cursive`}
+          />
+        ) : null}
+      </svg>
       <div style={{ position: "absolute", inset: 0, zIndex: 1 }}>{children}</div>
     </AbsoluteFill>
   );
@@ -133,30 +121,34 @@ export const Caption: React.FC<{
   delay?: number;
 }> = ({ text, delay = 0 }) => {
   const frame = useCurrentFrame();
-  const opacity = interpolate(frame - delay, [0, 10], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const progress = clamp01(frame, delay, delay + 36);
+  if (progress <= 0) return null;
   return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: 48,
-        left: 56,
-        right: 56,
-        opacity,
-        background: COLORS.white,
-        border: `1.5px solid ${COLORS.line}`,
-        borderRadius: 12,
-        padding: "16px 22px",
-        fontSize: 20,
-        lineHeight: 1.4,
-        color: COLORS.ink,
-        boxShadow: "0 8px 24px rgba(0,0,0,0.04)",
-        zIndex: 3,
-      }}
+    <svg
+      width={1920}
+      height={1080}
+      style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none" }}
     >
-      {text}
-    </div>
+      <rect
+        x={48}
+        y={960}
+        width={1824}
+        height={72}
+        fill={COLORS.white}
+        stroke={COLORS.line}
+        strokeWidth={2}
+        opacity={0.92 * Math.min(1, progress * 2)}
+        rx={4}
+      />
+      <HandText
+        x={72}
+        y={1006}
+        text={text}
+        color={COLORS.ink}
+        fontSize={26}
+        progress={progress}
+        fontFamily={`${FONT.body}, cursive`}
+      />
+    </svg>
   );
 };
