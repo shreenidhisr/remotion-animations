@@ -1,0 +1,31 @@
+{
+  "name": "remotion-animations",
+  "version": "1.0.0",
+  "description": "Remotion animations — HDFS explainer (render locally)",
+  "private": true,
+  "scripts": {
+    "start": "npm run sounds && remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "sounds": "node scripts/generate-sounds.mjs",
+    "lint": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shreenidhisr/remotion-animations.git"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@remotion/cli": "^4.0.507",
+    "@remotion/google-fonts": "^4.0.507",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "remotion": "^4.0.507"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.5.4"
+  }
+}
