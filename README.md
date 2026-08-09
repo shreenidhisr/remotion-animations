@@ -1,50 +1,46 @@
 # Remotion Animations — HDFS Architecture
 
-Educational Remotion composition that animates **HDFS (Hadoop Distributed File System)** as a **handwritten whiteboard** story: sketchy pen-stroke boxes, letter-by-letter titles (Caveat / Architects Daughter / Kalam), deep-blue NameNode, gray→green DataNodes, and bright orange data blocks.
+Polished Remotion explainer for **HDFS**: **Lucide** standard SVG icons, Outfit / IBM Plex typography, spring motion, and the 5-scene storyboard timeline (2:00).
 
-**No video is committed in this repo.** Preview in Remotion Studio and render locally when ready.
+**No video is committed.** Preview in Remotion Studio and render locally.
 
 ## Quick start
 
 ```bash
 npm install
-npm run sounds   # regenerates public/sounds/*.wav
-npm start        # opens Remotion Studio
+npm run sounds
+npm start
 ```
 
-## Render locally
+## Render
 
 ```bash
 npx remotion render HDFSHowItWorks out/hdfs-architecture.mp4
 ```
 
-Composition: **`HDFSHowItWorks`** — 1920×1080, 30 fps, **2:00** (3600 frames).
+Composition: **`HDFSHowItWorks`** — 1920×1080, 30 fps, **2:00**.
 
-## Storyboard scenes
+## Scenes
 
-| Time | Scene | What it shows |
+| Time | Scene | Highlights |
 | --- | --- | --- |
-| 0:00–0:20 | Architecture Setup | NameNode + 3 DataNodes, dashed heartbeat lines with pulsing dots |
-| 0:20–0:40 | Data Split | `File.csv` (300MB) slices into Blocks A/B/C |
-| 0:40–1:10 | Write Process | Client asks NameNode for map; orange blocks go **Client → DataNodes only** |
-| 1:10–1:40 | Fault Tolerance | Replicas slide across nodes; DN1 fails; NameNode reroutes to backup |
-| 1:40–2:00 | Reading | Client pings for routing map; blocks merge back into File.csv |
+| 0:00–0:20 | Architecture Setup | NameNode + DataNodes, animated heartbeats |
+| 0:20–0:40 | Data Split | File.csv → Blocks A/B/C |
+| 0:40–1:10 | Write Process | Metadata map + Client→DataNode block flight |
+| 1:10–1:40 | Fault Tolerance | Replicas, node failure, reroute |
+| 1:40–2:00 | Reading | Parallel fetch + reassemble |
 
-### Color palette
+### Palette
+- **NameNode:** deep blue · **DataNodes:** gray → green when active · **Blocks:** bright orange/yellow
 
-- **NameNode:** deep blue (authority / index)
-- **DataNodes:** neutral gray → green when active
-- **Data blocks:** bright orange / yellow (eye follows the data)
-- **Hard rule:** orange data never touches or passes through the NameNode
-
-## Project layout
+## Layout
 
 ```
 src/
-  HDFSAnimation.tsx              # main timeline
-  theme.ts                       # marker palette + scene frame ranges
-  scenes/StoryboardScenes.tsx    # five handwritten scenes
-  components/HandSketch.tsx      # wobbly boxes, draw-on strokes, hand text
-  components/                    # chrome, sounds, SVG objects
-public/sounds/                   # WAV cues
+  HDFSAnimation.tsx
+  theme.ts
+  scenes/StoryboardScenes.tsx
+  components/objects/HdfsObjects.tsx   # Lucide icons (Monitor, Database, HardDrive, Box, …)
+  components/SceneChrome.tsx
+public/sounds/
 ```

@@ -18,6 +18,7 @@
   "dependencies": {
     "@remotion/cli": "^4.0.507",
     "@remotion/google-fonts": "^4.0.507",
+    "lucide-react": "^0.511.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "remotion": "^4.0.507"
