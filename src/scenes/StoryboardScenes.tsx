@@ -1,1038 +1,1125 @@
 import React from "react";
-import {
-  AbsoluteFill,
-  interpolate,
-  spring,
-  useCurrentFrame,
-  useVideoConfig,
-} from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { COLORS, FONT } from "../theme";
 import { Caption, SceneChrome } from "../components/SceneChrome";
 import { SoundCue } from "../components/TitleAndGlossary";
-
-function clamp(frame: number, from: number, to: number) {
-  return interpolate(frame, [from, to], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-}
+import {
+  DrawnPath,
+  HandText,
+  SketchBox,
+  ScribbleLine,
+  TravelDot,
+  clamp01,
+  sketchRectPath,
+  wobble,
+} from "../components/HandSketch";
+import {
+  ActiveDrawingHand,
+  pointOnLine,
+  pointOnQuad,
+  pointOnRectPerimeter,
+} from "../components/DrawingHand";
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
-/** Flat server box — NameNode / DataNode / Client */
-const ServerBox: React.FC<{
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  fill: string;
-  stroke: string;
-  label: string;
-  glow?: boolean;
-  opacity?: number;
-}> = ({ x, y, w, h, fill, stroke, label, glow, opacity = 1 }) => (
-  <g opacity={opacity}>
-    {glow && (
-      <rect
-        x={x - 8}
-        y={y - 8}
-        width={w + 16}
-        height={h + 16}
-        rx={14}
-        fill={COLORS.nameNodeGlow}
-        opacity={0.25}
-      />
-    )}
-    <rect
-      x={x}
-      y={y}
-      width={w}
-      height={h}
-      rx={10}
-      fill={fill}
-      stroke={stroke}
-      strokeWidth={3}
-    />
-    <text
-      x={x + w / 2}
-      y={y + h / 2 + 6}
-      textAnchor="middle"
-      fill={COLORS.white}
-      fontSize={22}
-      fontFamily={`${FONT.display}, sans-serif`}
-      fontWeight={700}
-    >
-      {label}
-    </text>
-  </g>
-);
-
-const OrangeBlock: React.FC<{
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  label: string;
-  opacity?: number;
-  color?: string;
-}> = ({ x, y, w, h, label, opacity = 1, color = COLORS.block }) => (
-  <g opacity={opacity}>
-    <rect x={x} y={y} width={w} height={h} rx={8} fill={color} />
-    <text
-      x={x + w / 2}
-      y={y + h / 2 + 5}
-      textAnchor="middle"
-      fill={COLORS.white}
-      fontSize={16}
-      fontFamily={`${FONT.mono}, monospace`}
-      fontWeight={700}
-    >
-      {label}
-    </text>
-  </g>
-);
-
-/** Scene 1 — Architecture Setup (0:00–0:20) */
+/** Scene 1 — Architecture Setup */
 export const ArchitectureSetupScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
-  const nnEnter = spring({
-    frame: frame - 10,
-    fps,
-    config: { damping: 16, stiffness: 90 },
-  });
-  const dnEnter = spring({
-    frame: frame - 50,
-    fps,
-    config: { damping: 16, stiffness: 90 },
-  });
-  const lines = clamp(frame, 90, 140);
-  const dotsOn = frame > 140;
+  const nnDraw = clamp01(frame, 12, 70);
+  const nnLabel = clamp01(frame, 40, 80);
+  const dnDraw = clamp01(frame, 70, 140);
+  const dnLabel = clamp01(frame, 110, 160);
+  const lines = clamp01(frame, 150, 210);
+  const dotsOn = frame > 200;
 
-  const nnY = lerp(-80, 160, nnEnter);
-  const dnY = lerp(1100, 720, dnEnter);
-
-  const dnXs = [360, 860, 1360];
-  const nnCx = 960;
-  const nnBottom = nnY + 100;
+  const nn = { x: 720, y: 220, w: 480, h: 120 };
+  const dns = [
+    { x: 220, y: 700, w: 360, h: 110 },
+    { x: 780, y: 700, w: 360, h: 110 },
+    { x: 1340, y: 700, w: 360, h: 110 },
+  ];
+  const nnCx = nn.x + nn.w / 2;
+  const nnBottom = nn.y + nn.h;
 
   return (
     <SceneChrome
-      step="SCENE 1  ·  0:00–0:20"
+      step="scene 1 · 0:00–0:20"
       title="Architecture Setup"
-      subtitle="NameNode indexes the cluster. DataNodes store the bytes. Heartbeats keep status fresh."
+      subtitle="Sketch the cluster: one NameNode, three DataNodes, living heartbeats."
     >
-      <SoundCue src="sounds/whoosh.wav" from={8} volume={0.3} />
-      <SoundCue src="sounds/appear.wav" from={50} />
-      <SoundCue src="sounds/heartbeat.wav" from={150} />
-      <SoundCue src="sounds/heartbeat.wav" from={280} />
-      <SoundCue src="sounds/heartbeat.wav" from={410} />
-      <SoundCue src="sounds/heartbeat.wav" from={540} />
+      <SoundCue src="sounds/whoosh.wav" from={10} volume={0.28} />
+      <SoundCue src="sounds/appear.wav" from={70} />
+      <SoundCue src="sounds/heartbeat.wav" from={210} />
+      <SoundCue src="sounds/heartbeat.wav" from={340} />
+      <SoundCue src="sounds/heartbeat.wav" from={470} />
 
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
-        <ServerBox
-          x={780}
-          y={nnY}
-          w={360}
-          h={100}
-          fill={COLORS.nameNode}
-          stroke={COLORS.nameNodeGlow}
+        <SketchBox
+          x={nn.x}
+          y={nn.y}
+          w={nn.w}
+          h={nn.h}
           label="NameNode"
-          glow
-          opacity={nnEnter}
+          stroke={COLORS.nameNode}
+          fill={COLORS.nameNodeSoft}
+          seed={11}
+          progress={nnDraw}
+          labelProgress={nnLabel}
+          fontSize={40}
+          strokeWidth={4}
         />
 
-        {dnXs.map((x, i) => {
-          const x2 = x + 140;
-          const y2 = dnY;
+        {dns.map((dn, i) => {
+          const x2 = dn.x + dn.w / 2;
+          const y2 = dn.y;
+          const lineProgress = clamp01(frame, 150 + i * 12, 200 + i * 12);
+          const j = wobble(20 + i, 8);
+          const d = `M ${nnCx + j.dx} ${nnBottom} Q ${(nnCx + x2) / 2 + j.dy} ${(nnBottom + y2) / 2} ${x2} ${y2}`;
           return (
             <g key={i}>
-              <line
-                x1={nnCx}
-                y1={nnBottom}
-                x2={x2}
-                y2={y2}
-                stroke={COLORS.nameNodeGlow}
-                strokeWidth={2}
-                strokeDasharray="8 8"
-                opacity={lines * 0.85}
+              <DrawnPath
+                d={d}
+                color={COLORS.nameNodeGlow}
+                width={2.5}
+                progress={lineProgress * lines}
+                length={700}
+                dash="10 10"
               />
               {dotsOn &&
-                [0, 1, 2].map((k) => {
-                  const cycle = ((frame + i * 12 + k * 18) % 45) / 45;
-                  const px = lerp(nnCx, x2, cycle);
-                  const py = lerp(nnBottom, y2, cycle);
-                  return (
-                    <circle
-                      key={k}
-                      cx={px}
-                      cy={py}
-                      r={5}
-                      fill={COLORS.nameNodeGlow}
-                      opacity={0.9}
-                    />
-                  );
-                })}
-              <ServerBox
-                x={x}
-                y={dnY}
-                w={280}
-                h={90}
-                fill={COLORS.dataNode}
-                stroke={COLORS.dataNodeSoft}
+                [0, 1].map((k) => (
+                  <TravelDot
+                    key={k}
+                    x1={nnCx}
+                    y1={nnBottom}
+                    x2={x2}
+                    y2={y2}
+                    t={(frame + i * 14 + k * 22) / 50}
+                    color={COLORS.nameNodeGlow}
+                  />
+                ))}
+              <SketchBox
+                x={dn.x}
+                y={dn.y}
+                w={dn.w}
+                h={dn.h}
                 label={`DataNode ${i + 1}`}
-                opacity={dnEnter}
+                stroke={COLORS.dataNode}
+                fill={COLORS.dataNodeSoft}
+                seed={30 + i * 7}
+                progress={clamp01(frame, 70 + i * 18, 130 + i * 18) * dnDraw}
+                labelProgress={clamp01(frame, 110 + i * 16, 155 + i * 16) * dnLabel}
+                fontSize={32}
               />
             </g>
           );
         })}
+
+        <HandText
+          x={960}
+          y={500}
+          text="heartbeat…"
+          color={COLORS.nameNode}
+          fontSize={28}
+          progress={clamp01(frame, 220, 280)}
+          anchor="middle"
+          fontFamily={`${FONT.label}, cursive`}
+        />
+
+        <ActiveDrawingHand
+          jobs={[
+            {
+              progress: nnDraw,
+              point: pointOnRectPerimeter(nn.x, nn.y, nn.w, nn.h, nnDraw),
+              color: COLORS.nameNode,
+            },
+            ...dns.map((dn, i) => {
+              const p = clamp01(frame, 70 + i * 18, 130 + i * 18) * dnDraw;
+              return {
+                progress: p,
+                point: pointOnRectPerimeter(dn.x, dn.y, dn.w, dn.h, p),
+                color: COLORS.dataNode,
+              };
+            }),
+            ...dns.map((dn, i) => {
+              const lineProgress = clamp01(frame, 150 + i * 12, 200 + i * 12) * lines;
+              const x2 = dn.x + dn.w / 2;
+              return {
+                progress: lineProgress,
+                point: pointOnQuad(
+                  nnCx,
+                  nnBottom,
+                  (nnCx + x2) / 2,
+                  (nnBottom + dn.y) / 2,
+                  x2,
+                  dn.y,
+                  lineProgress,
+                ),
+                color: COLORS.nameNodeGlow,
+                scale: 0.92,
+              };
+            }),
+          ]}
+        />
       </svg>
 
       <Caption
-        delay={160}
-        text="Dashed lines + glowing dots = continuous heartbeats (server status checks)."
+        delay={240}
+        text="A real hand sketches the cluster; glowing dots keep checking who’s alive."
       />
     </SceneChrome>
   );
 };
 
-/** Scene 2 — The Data Split (0:20–0:40) */
+/** Scene 2 — Data Split */
 export const DataSplitScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
-  const fileEnter = spring({
-    frame: frame - 8,
-    fps,
-    config: { damping: 16, stiffness: 100 },
-  });
-  const slice = clamp(frame, 120, 170);
-  const separate = clamp(frame, 180, 260);
-  const labels = clamp(frame, 250, 300);
+  const fileDraw = clamp01(frame, 10, 70);
+  const fileLabel = clamp01(frame, 40, 90);
+  const slice = clamp01(frame, 110, 170);
+  const split = clamp01(frame, 180, 280);
+  const labels = clamp01(frame, 260, 330);
 
-  const fileX = lerp(-400, 560, fileEnter);
-  const gap = separate * 28;
-
-  const blockW = [200, 200, 140];
-  const blockLabels = ["Block A (128MB)", "Block B (128MB)", "Block C (44MB)"];
-  const baseX = 480;
+  const file = { x: 560, y: 360, w: 800, h: 220 };
+  const blocks = [
+    { label: "Block A", size: "128MB", w: 260 },
+    { label: "Block B", size: "128MB", w: 260 },
+    { label: "Block C", size: "44MB", w: 180 },
+  ];
 
   return (
     <SceneChrome
-      step="SCENE 2  ·  0:20–0:40"
+      step="scene 2 · 0:20–0:40"
       title="The Data Split"
-      subtitle="HDFS does not store one giant file blob — it slices files into blocks."
+      subtitle="One big file — sliced into blocks with a marker stroke."
     >
-      <SoundCue src="sounds/whoosh.wav" from={6} volume={0.35} />
-      <SoundCue src="sounds/appear.wav" from={120} />
-      <SoundCue src="sounds/block.wav" from={190} />
-      <SoundCue src="sounds/block.wav" from={220} />
-      <SoundCue src="sounds/block.wav" from={250} />
+      <SoundCue src="sounds/whoosh.wav" from={8} volume={0.3} />
+      <SoundCue src="sounds/appear.wav" from={110} />
+      <SoundCue src="sounds/block.wav" from={200} />
+      <SoundCue src="sounds/block.wav" from={235} />
+      <SoundCue src="sounds/block.wav" from={270} />
 
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
-        {/* Incoming file before split */}
-        {slice < 1 && (
-          <g opacity={1 - slice * 0.3}>
-            <rect
-              x={fileX}
-              y={380}
-              width={540}
-              height={200}
-              rx={12}
-              fill={COLORS.block}
-            />
-            <text
-              x={fileX + 270}
-              y={470}
-              textAnchor="middle"
-              fill={COLORS.white}
-              fontSize={32}
-              fontFamily={`${FONT.display}, sans-serif`}
-              fontWeight={700}
-            >
-              File.csv
-            </text>
-            <text
-              x={fileX + 270}
-              y={510}
-              textAnchor="middle"
-              fill={COLORS.white}
-              fontSize={22}
-              fontFamily={`${FONT.mono}, monospace`}
-              fontWeight={600}
-              opacity={0.9}
-            >
-              300MB
-            </text>
-            {/* white slice line */}
-            <line
-              x1={fileX + 270}
-              y1={370}
-              x2={fileX + 270}
-              y2={590}
-              stroke={COLORS.white}
+        {/* whole file */}
+        {split < 0.85 && (
+          <g opacity={1 - split * 0.85}>
+            <SketchBox
+              x={file.x}
+              y={file.y}
+              w={file.w}
+              h={file.h}
+              label=""
+              stroke={COLORS.block}
+              fill={COLORS.blockSoft}
+              seed={44}
+              progress={fileDraw}
+              labelProgress={0}
               strokeWidth={4}
-              opacity={slice}
+            />
+            <HandText
+              x={file.x + file.w / 2}
+              y={file.y + 100}
+              text="File.csv"
+              color={COLORS.block}
+              fontSize={48}
+              progress={fileLabel}
+              anchor="middle"
+            />
+            <HandText
+              x={file.x + file.w / 2}
+              y={file.y + 150}
+              text="300MB"
+              color={COLORS.block}
+              fontSize={30}
+              progress={fileLabel}
+              anchor="middle"
+              fontFamily={`${FONT.label}, cursive`}
+            />
+            {/* white vertical slice */}
+            <DrawnPath
+              d={`M ${file.x + file.w / 2} ${file.y - 20} L ${file.x + file.w / 2 + wobble(9, 4).dx} ${file.y + file.h + 20}`}
+              color={COLORS.ink}
+              width={3}
+              progress={slice}
+              length={320}
             />
           </g>
         )}
 
-        {/* Split blocks */}
-        {slice > 0.4 &&
-          blockLabels.map((label, i) => {
-            const widths = blockW;
+        {/* separated blocks */}
+        {split > 0.2 &&
+          blocks.map((b, i) => {
+            const gap = 36 + split * 40;
             const x =
-              baseX +
-              widths.slice(0, i).reduce((a, b) => a + b, 0) +
-              i * (24 + gap);
-            const opacity = clamp(frame, 170 + i * 12, 200 + i * 12);
+              420 +
+              blocks.slice(0, i).reduce((a, x) => a + x.w, 0) +
+              i * gap;
+            const y = 420;
+            const p = clamp01(frame, 190 + i * 20, 250 + i * 20);
             return (
-              <g key={label} opacity={opacity}>
-                <rect
+              <g key={b.label} opacity={p}>
+                <SketchBox
                   x={x}
-                  y={400}
-                  width={widths[i]}
-                  height={160}
-                  rx={10}
-                  fill={COLORS.block}
+                  y={y}
+                  w={b.w}
+                  h={180}
+                  label=""
+                  stroke={COLORS.block}
+                  fill={COLORS.blockSoft}
+                  seed={50 + i * 5}
+                  progress={p}
+                  labelProgress={0}
+                  strokeWidth={3.5}
                 />
-                <text
-                  x={x + widths[i] / 2}
-                  y={475}
-                  textAnchor="middle"
-                  fill={COLORS.white}
-                  fontSize={20}
-                  fontFamily={`${FONT.display}, sans-serif`}
-                  fontWeight={700}
-                  opacity={labels}
-                >
-                  {label.split(" (")[0]}
-                </text>
-                <text
-                  x={x + widths[i] / 2}
-                  y={510}
-                  textAnchor="middle"
-                  fill={COLORS.white}
-                  fontSize={16}
-                  fontFamily={`${FONT.mono}, monospace`}
-                  fontWeight={600}
-                  opacity={labels}
-                >
-                  {label.match(/\((.+)\)/)?.[1]}
-                </text>
+                <HandText
+                  x={x + b.w / 2}
+                  y={y + 80}
+                  text={b.label}
+                  color={COLORS.block}
+                  fontSize={32}
+                  progress={labels}
+                  anchor="middle"
+                />
+                <HandText
+                  x={x + b.w / 2}
+                  y={y + 120}
+                  text={b.size}
+                  color={COLORS.block}
+                  fontSize={24}
+                  progress={labels}
+                  anchor="middle"
+                  fontFamily={`${FONT.label}, cursive`}
+                />
               </g>
             );
           })}
+
+        <ActiveDrawingHand
+          jobs={[
+            {
+              progress: fileDraw,
+              point: pointOnRectPerimeter(file.x, file.y, file.w, file.h, fileDraw),
+              color: COLORS.block,
+            },
+            {
+              progress: slice,
+              point: pointOnLine(
+                file.x + file.w / 2,
+                file.y - 20,
+                file.x + file.w / 2 + wobble(9, 4).dx,
+                file.y + file.h + 20,
+                slice,
+              ),
+              color: COLORS.ink,
+              scale: 0.95,
+            },
+            ...blocks.map((b, i) => {
+              const gap = 36 + split * 40;
+              const x =
+                420 +
+                blocks.slice(0, i).reduce((a, x) => a + x.w, 0) +
+                i * gap;
+              const p = clamp01(frame, 190 + i * 20, 250 + i * 20);
+              return {
+                progress: p,
+                point: pointOnRectPerimeter(x, 420, b.w, 180, p),
+                color: COLORS.block,
+              };
+            }),
+          ]}
+        />
       </svg>
 
       <Caption
-        delay={280}
-        text="Default HDFS block size is 128MB — the last block holds the remainder."
+        delay={300}
+        text="Default cut is 128MB — leftover becomes the last block."
       />
     </SceneChrome>
   );
 };
 
-/** Scene 3 — The Write Process (0:40–1:10) */
+/** Scene 3 — Write Process */
 export const WriteProcessScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
-  const clientIn = spring({
-    frame: frame - 6,
-    fps,
-    config: { damping: 16, stiffness: 100 },
-  });
-  const metaArrow = clamp(frame, 60, 110);
-  const panel = clamp(frame, 100, 150);
-  const shoot = clamp(frame, 200, 380);
-  const nestle = clamp(frame, 360, 450);
+  const clientDraw = clamp01(frame, 8, 55);
+  const nnDraw = clamp01(frame, 20, 70);
+  const meta = clamp01(frame, 80, 140);
+  const panel = clamp01(frame, 130, 190);
+  const warn = clamp01(frame, 200, 250);
+  const shoot = clamp01(frame, 260, 480);
+  const nestle = clamp01(frame, 450, 540);
 
-  const clientX = 80;
-  const clientY = 420;
-  const nnX = 760;
-  const nnY = 160;
+  const client = { x: 80, y: 420, w: 260, h: 120 };
+  const nn = { x: 760, y: 200, w: 380, h: 110 };
   const dns = [
-    { x: 420, y: 700, label: "DataNode 1", block: "A" },
-    { x: 860, y: 700, label: "DataNode 2", block: "B" },
-    { x: 1300, y: 700, label: "DataNode 3", block: "C" },
+    { x: 380, y: 720, w: 300, h: 130, block: "A" },
+    { x: 820, y: 720, w: 300, h: 130, block: "B" },
+    { x: 1260, y: 720, w: 300, h: 130, block: "C" },
   ];
 
   return (
     <SceneChrome
-      step="SCENE 3  ·  0:40–1:10"
+      step="scene 3 · 0:40–1:10"
       title="The Write Process"
-      subtitle="Client asks NameNode for a block map — then writes data straight to DataNodes."
+      subtitle="Ask for the map in blue ink — ship the orange blocks straight to the disks."
     >
-      <SoundCue src="sounds/appear.wav" from={8} />
-      <SoundCue src="sounds/whoosh.wav" from={60} volume={0.3} />
-      <SoundCue src="sounds/click.wav" from={110} volume={0.4} />
-      <SoundCue src="sounds/block.wav" from={220} />
+      <SoundCue src="sounds/appear.wav" from={10} />
+      <SoundCue src="sounds/whoosh.wav" from={80} volume={0.28} />
+      <SoundCue src="sounds/click.wav" from={140} volume={0.4} />
       <SoundCue src="sounds/block.wav" from={280} />
       <SoundCue src="sounds/block.wav" from={340} />
-      <SoundCue src="sounds/success.wav" from={480} volume={0.45} />
+      <SoundCue src="sounds/block.wav" from={400} />
+      <SoundCue src="sounds/success.wav" from={560} volume={0.45} />
 
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
-        <ServerBox
-          x={clientX}
-          y={clientY}
-          w={220}
-          h={100}
-          fill={COLORS.client}
-          stroke={COLORS.clientSoft}
+        <SketchBox
+          x={client.x}
+          y={client.y}
+          w={client.w}
+          h={client.h}
           label="Client App"
-          opacity={clientIn}
+          stroke={COLORS.client}
+          fill={COLORS.clientSoft}
+          seed={61}
+          progress={clientDraw}
+          fontSize={30}
         />
-
-        <ServerBox
-          x={nnX}
-          y={nnY}
-          w={320}
-          h={90}
-          fill={COLORS.nameNode}
-          stroke={COLORS.nameNodeGlow}
+        <SketchBox
+          x={nn.x}
+          y={nn.y}
+          w={nn.w}
+          h={nn.h}
           label="NameNode"
-          glow
-          opacity={clientIn}
+          stroke={COLORS.nameNode}
+          fill={COLORS.nameNodeSoft}
+          seed={62}
+          progress={nnDraw}
+          fontSize={34}
+          strokeWidth={4}
         />
 
-        {/* metadata arrow Client → NameNode */}
-        <line
-          x1={clientX + 220}
-          y1={clientY + 20}
-          x2={nnX}
-          y2={nnY + 70}
-          stroke={COLORS.nameNodeGlow}
-          strokeWidth={3}
-          opacity={metaArrow}
-          markerEnd="url(#arrowBlue)"
+        <DrawnPath
+          d={`M ${client.x + client.w} ${client.y + 30} Q 560 260 ${nn.x} ${nn.y + 70}`}
+          color={COLORS.nameNode}
+          width={3}
+          progress={meta}
+          length={900}
         />
-        <defs>
-          <marker
-            id="arrowBlue"
-            markerWidth="10"
-            markerHeight="10"
-            refX="8"
-            refY="3"
-            orient="auto"
-          >
-            <path d="M0,0 L8,3 L0,6 Z" fill={COLORS.nameNodeGlow} />
-          </marker>
-          <marker
-            id="arrowOrange"
-            markerWidth="10"
-            markerHeight="10"
-            refX="8"
-            refY="3"
-            orient="auto"
-          >
-            <path d="M0,0 L8,3 L0,6 Z" fill={COLORS.block} />
-          </marker>
-        </defs>
-        <text
-          x={540}
-          y={300}
-          fill={COLORS.nameNode}
-          fontSize={16}
-          fontFamily={`${FONT.body}, sans-serif`}
-          fontWeight={600}
-          opacity={metaArrow}
-        >
-          1. metadata request
-        </text>
+        <HandText
+          x={520}
+          y={310}
+          text="1. metadata…"
+          color={COLORS.nameNode}
+          fontSize={24}
+          progress={meta}
+          fontFamily={`${FONT.label}, cursive`}
+        />
 
-        {/* Block map panel */}
+        {/* handwritten map panel */}
         <g opacity={panel}>
-          <rect
-            x={1180}
-            y={140}
-            width={280}
-            height={160}
-            rx={12}
+          <SketchBox
+            x={1240}
+            y={170}
+            w={300}
+            h={200}
+            label=""
+            stroke={COLORS.nameNode}
             fill={COLORS.white}
-            stroke={COLORS.nameNodeGlow}
-            strokeWidth={2}
+            seed={70}
+            progress={panel}
+            labelProgress={0}
           />
-          <text
-            x={1320}
-            y={175}
-            textAnchor="middle"
-            fill={COLORS.nameNode}
-            fontSize={16}
-            fontFamily={`${FONT.mono}, monospace`}
-            fontWeight={700}
-          >
-            Block → Node Map
-          </text>
-          <text
-            x={1220}
-            y={215}
-            fill={COLORS.ink}
-            fontSize={18}
-            fontFamily={`${FONT.mono}, monospace`}
-          >
-            Block A → Node 1
-          </text>
-          <text
-            x={1220}
-            y={250}
-            fill={COLORS.ink}
-            fontSize={18}
-            fontFamily={`${FONT.mono}, monospace`}
-          >
-            Block B → Node 2
-          </text>
-          <text
-            x={1220}
-            y={285}
-            fill={COLORS.ink}
-            fontSize={18}
-            fontFamily={`${FONT.mono}, monospace`}
-          >
-            Block C → Node 3
-          </text>
+          <HandText
+            x={1390}
+            y={220}
+            text="Block → Node"
+            color={COLORS.nameNode}
+            fontSize={26}
+            progress={panel}
+            anchor="middle"
+          />
+          <HandText
+            x={1280}
+            y={270}
+            text="A → Node 1"
+            color={COLORS.ink}
+            fontSize={24}
+            progress={clamp01(frame, 145, 175)}
+          />
+          <HandText
+            x={1280}
+            y={310}
+            text="B → Node 2"
+            color={COLORS.ink}
+            fontSize={24}
+            progress={clamp01(frame, 160, 190)}
+          />
+          <HandText
+            x={1280}
+            y={350}
+            text="C → Node 3"
+            color={COLORS.ink}
+            fontSize={24}
+            progress={clamp01(frame, 175, 205)}
+          />
         </g>
 
-        {/* Crucial callout */}
-        <g opacity={clamp(frame, 180, 220)}>
-          <rect
-            x={560}
-            y={340}
-            width={520}
-            height={56}
-            rx={10}
-            fill={COLORS.alertSoft}
-            stroke={COLORS.alert}
-            strokeWidth={2}
+        {/* crucial note */}
+        <g opacity={warn}>
+          <ScribbleLine x={520} y={500} width={560} progress={warn} color={COLORS.alert} />
+          <HandText
+            x={800}
+            y={490}
+            text="data NEVER touches NameNode!"
+            color={COLORS.alert}
+            fontSize={28}
+            progress={warn}
+            anchor="middle"
           />
-          <text
-            x={820}
-            y={375}
-            textAnchor="middle"
-            fill={COLORS.alert}
-            fontSize={18}
-            fontFamily={`${FONT.display}, sans-serif`}
-            fontWeight={700}
-          >
-            Data blocks NEVER touch the NameNode
-          </text>
         </g>
 
         {dns.map((dn, i) => {
-          const active = shoot > 0.2;
-          const t = clamp(frame, 200 + i * 40, 320 + i * 40);
-          const bx = lerp(clientX + 80, dn.x + 90, t);
-          const by = lerp(clientY + 110, dn.y + 30, t);
+          const active = shoot > 0.15;
+          const t = clamp01(frame, 270 + i * 45, 390 + i * 45);
+          const bx = lerp(client.x + 80, dn.x + 90, t);
+          const by = lerp(client.y + 120, dn.y + 40, t);
+          const path = `M ${client.x + 130} ${client.y + client.h} Q ${(client.x + dn.x) / 2} ${600 + i * 20} ${dn.x + 150} ${dn.y}`;
           return (
-            <g key={dn.label}>
-              <ServerBox
+            <g key={dn.block}>
+              <SketchBox
                 x={dn.x}
                 y={dn.y}
-                w={280}
-                h={120}
-                fill={active ? COLORS.dataNodeActive : COLORS.dataNode}
-                stroke={
-                  active ? COLORS.dataNodeActiveSoft : COLORS.dataNodeSoft
-                }
-                label={dn.label}
-                opacity={clientIn}
+                w={dn.w}
+                h={dn.h}
+                label={`DataNode ${i + 1}`}
+                stroke={active ? COLORS.dataNodeActive : COLORS.dataNode}
+                fill={active ? COLORS.dataNodeActiveSoft : COLORS.dataNodeSoft}
+                seed={80 + i}
+                progress={clamp01(frame, 40 + i * 10, 100)}
+                fontSize={28}
               />
-              {/* flying block Client → DN (bypasses NameNode) */}
+              <DrawnPath
+                d={path}
+                color={COLORS.block}
+                width={2.5}
+                progress={t}
+                length={1000}
+                dash="8 8"
+              />
               {t > 0 && t < 1 && (
-                <OrangeBlock
-                  x={bx}
-                  y={by}
-                  w={100}
-                  h={44}
-                  label={`Blk ${dn.block}`}
-                />
+                <g>
+                  <path
+                    d={sketchRectPath(bx, by, 110, 48, 90 + i, 4)}
+                    fill={COLORS.block}
+                    opacity={0.9}
+                  />
+                  <HandText
+                    x={bx + 55}
+                    y={by + 32}
+                    text={`Blk ${dn.block}`}
+                    color={COLORS.white}
+                    fontSize={22}
+                    progress={1}
+                    anchor="middle"
+                  />
+                </g>
               )}
-              {/* nestled inside DN */}
               {nestle > 0 && (
-                <OrangeBlock
-                  x={dn.x + 90}
-                  y={dn.y + 70}
-                  w={100}
-                  h={36}
-                  label={`Blk ${dn.block}`}
-                  opacity={nestle}
-                />
+                <g opacity={nestle}>
+                  <path
+                    d={sketchRectPath(dn.x + 85, dn.y + 70, 120, 42, 95 + i, 4)}
+                    fill={COLORS.block}
+                    opacity={0.95}
+                  />
+                  <HandText
+                    x={dn.x + 145}
+                    y={dn.y + 98}
+                    text={`Blk ${dn.block}`}
+                    color={COLORS.white}
+                    fontSize={22}
+                    progress={1}
+                    anchor="middle"
+                  />
+                </g>
               )}
-              <line
-                x1={clientX + 110}
-                y1={clientY + 100}
-                x2={dn.x + 140}
-                y2={dn.y}
-                stroke={COLORS.block}
-                strokeWidth={2}
-                strokeDasharray="6 6"
-                opacity={t * 0.5}
-              />
             </g>
           );
         })}
+
+        <ActiveDrawingHand
+          jobs={[
+            {
+              progress: clientDraw,
+              point: pointOnRectPerimeter(
+                client.x,
+                client.y,
+                client.w,
+                client.h,
+                clientDraw,
+              ),
+              color: COLORS.client,
+            },
+            {
+              progress: nnDraw,
+              point: pointOnRectPerimeter(nn.x, nn.y, nn.w, nn.h, nnDraw),
+              color: COLORS.nameNode,
+            },
+            {
+              progress: meta,
+              point: pointOnQuad(
+                client.x + client.w,
+                client.y + 30,
+                560,
+                260,
+                nn.x,
+                nn.y + 70,
+                meta,
+              ),
+              color: COLORS.nameNode,
+              scale: 0.9,
+            },
+            {
+              progress: panel,
+              point: pointOnRectPerimeter(1240, 170, 300, 200, panel),
+              color: COLORS.nameNode,
+            },
+            ...dns.map((dn, i) => {
+              const t = clamp01(frame, 270 + i * 45, 390 + i * 45);
+              return {
+                progress: t,
+                point: pointOnQuad(
+                  client.x + 130,
+                  client.y + client.h,
+                  (client.x + dn.x) / 2,
+                  600 + i * 20,
+                  dn.x + 150,
+                  dn.y,
+                  t,
+                ),
+                color: COLORS.block,
+                scale: 0.95,
+              };
+            }),
+          ]}
+        />
       </svg>
 
       <Caption
-        delay={400}
-        text="NameNode only returns the map. Orange blocks travel Client → DataNodes."
+        delay={500}
+        text="Blue ink = metadata. Orange ink = real bytes — always Client → DataNode."
       />
     </SceneChrome>
   );
 };
 
-/** Scene 4 — Fault Tolerance via Replication (1:10–1:40) */
+/** Scene 4 — Fault Tolerance */
 export const FaultToleranceScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
-  const zoom = spring({
-    frame: frame - 4,
-    fps,
-    config: { damping: 18, stiffness: 80 },
-  });
-  const repA = clamp(frame, 80, 200);
-  const repB = clamp(frame, 160, 280);
-  const fail = clamp(frame, 360, 420);
-  const reroute = clamp(frame, 450, 560);
+  const base = clamp01(frame, 4, 50);
+  const repA = clamp01(frame, 90, 210);
+  const repB = clamp01(frame, 170, 290);
+  const fail = clamp01(frame, 380, 450);
+  const reroute = clamp01(frame, 480, 580);
 
   const dns = [
-    { x: 200, y: 520, label: "DataNode 1" },
-    { x: 760, y: 520, label: "DataNode 2" },
-    { x: 1320, y: 520, label: "DataNode 3" },
+    { x: 160, y: 560, w: 340, h: 180 },
+    { x: 790, y: 560, w: 340, h: 180 },
+    { x: 1420, y: 560, w: 340, h: 180 },
   ];
-
-  // ghost replica positions
-  const aTo2x = lerp(280, 850, repA);
-  const aTo2y = lerp(580, 580, repA);
-  const aTo3x = lerp(280, 1410, repB);
-  const aTo3y = lerp(560, 560, repB);
 
   return (
     <SceneChrome
-      step="SCENE 4  ·  1:10–1:40"
-      title="Fault Tolerance via Replication"
-      subtitle="Blocks are copied across DataNodes. When a node dies, NameNode reroutes to a replica."
+      step="scene 4 · 1:10–1:40"
+      title="Fault Tolerance"
+      subtitle="Copy the blocks… then cross out a dead node and reroute."
     >
-      <SoundCue src="sounds/replicate.wav" from={90} volume={0.45} />
-      <SoundCue src="sounds/replicate.wav" from={170} volume={0.45} />
-      <SoundCue src="sounds/alert.wav" from={370} volume={0.55} />
-      <SoundCue src="sounds/whoosh.wav" from={460} volume={0.35} />
-      <SoundCue src="sounds/success.wav" from={560} volume={0.45} />
+      <SoundCue src="sounds/replicate.wav" from={100} volume={0.45} />
+      <SoundCue src="sounds/replicate.wav" from={180} volume={0.45} />
+      <SoundCue src="sounds/alert.wav" from={390} volume={0.55} />
+      <SoundCue src="sounds/whoosh.wav" from={490} volume={0.32} />
+      <SoundCue src="sounds/success.wav" from={600} volume={0.45} />
 
-      <AbsoluteFill
-        style={{
-          transform: `scale(${lerp(1.15, 1, zoom)})`,
-          transformOrigin: "50% 60%",
-        }}
-      >
+      <AbsoluteFill>
         <svg
           width={1920}
           height={1080}
           style={{ position: "absolute", inset: 0 }}
         >
-          <ServerBox
-            x={800}
-            y={150}
-            w={320}
-            h={90}
-            fill={COLORS.nameNode}
-            stroke={COLORS.nameNodeGlow}
+          <SketchBox
+            x={770}
+            y={200}
+            w={380}
+            h={100}
             label="NameNode"
-            glow
+            stroke={COLORS.nameNode}
+            fill={COLORS.nameNodeSoft}
+            seed={101}
+            progress={base}
+            fontSize={34}
+            strokeWidth={4}
           />
 
-          {/* updated map after failure */}
-          <g opacity={Math.max(reroute, 0.15)}>
-            <rect
-              x={1200}
-              y={130}
-              width={280}
-              height={130}
-              rx={12}
+          <g opacity={Math.max(0.2, reroute)}>
+            <SketchBox
+              x={1280}
+              y={180}
+              w={300}
+              h={150}
+              label=""
+              stroke={reroute > 0 ? COLORS.blockBright : COLORS.nameNode}
               fill={COLORS.white}
-              stroke={reroute > 0 ? COLORS.blockBright : COLORS.line}
-              strokeWidth={2}
+              seed={102}
+              progress={clamp01(frame, 30, 80)}
+              labelProgress={0}
             />
-            <text
-              x={1340}
-              y={165}
-              textAnchor="middle"
-              fill={COLORS.nameNode}
-              fontSize={15}
-              fontFamily={`${FONT.mono}, monospace`}
-              fontWeight={700}
-            >
-              {reroute > 0 ? "UPDATED MAP" : "Block Map"}
-            </text>
-            <text
-              x={1230}
-              y={200}
-              fill={reroute > 0 ? COLORS.success : COLORS.ink}
-              fontSize={16}
-              fontFamily={`${FONT.mono}, monospace`}
-              fontWeight={reroute > 0 ? 700 : 400}
-            >
-              A → Node {reroute > 0 ? "2 (backup)" : "1"}
-            </text>
-            <text
-              x={1230}
+            <HandText
+              x={1430}
               y={230}
-              fill={COLORS.ink}
-              fontSize={16}
-              fontFamily={`${FONT.mono}, monospace`}
-            >
-              B → Node 2
-            </text>
+              text={reroute > 0 ? "UPDATED MAP" : "Block Map"}
+              color={COLORS.nameNode}
+              fontSize={24}
+              progress={clamp01(frame, 40, 90)}
+              anchor="middle"
+            />
+            <HandText
+              x={1320}
+              y={280}
+              text={reroute > 0 ? "A → Node 2 ✓" : "A → Node 1"}
+              color={reroute > 0 ? COLORS.success : COLORS.ink}
+              fontSize={24}
+              progress={clamp01(frame, 50, 100)}
+            />
           </g>
 
           {dns.map((dn, i) => {
-            const failed = i === 0 && fail > 0.5;
+            const failed = i === 0 && fail > 0.4;
             return (
-              <ServerBox
-                key={dn.label}
+              <SketchBox
+                key={i}
                 x={dn.x}
                 y={dn.y}
-                w={300}
-                h={160}
-                fill={
-                  failed
-                    ? COLORS.dataNode
-                    : COLORS.dataNodeActive
-                }
-                stroke={failed ? COLORS.alert : COLORS.dataNodeActiveSoft}
-                label={dn.label}
-                opacity={failed ? 0.55 : 1}
+                w={dn.w}
+                h={dn.h}
+                label={`DataNode ${i + 1}`}
+                stroke={failed ? COLORS.alert : COLORS.dataNodeActive}
+                fill={failed ? COLORS.alertSoft : COLORS.dataNodeActiveSoft}
+                seed={110 + i}
+                progress={base}
+                fontSize={30}
               />
             );
           })}
 
-          {/* original Block A in DN1 */}
-          {fail < 0.8 && (
-            <OrangeBlock x={275} y={590} w={150} h={50} label="Block A" />
-          )}
-          <OrangeBlock x={835} y={590} w={120} h={40} label="Block B" />
-          <OrangeBlock x={1395} y={590} w={120} h={40} label="Block C" />
-
-          {/* ghost replicas traveling */}
-          {repA > 0 && repA < 1 && (
-            <OrangeBlock
-              x={aTo2x}
-              y={aTo2y}
-              w={130}
-              h={44}
-              label="A copy"
-              color={COLORS.blockBright}
-              opacity={0.85}
-            />
-          )}
-          {repB > 0 && repB < 1 && (
-            <OrangeBlock
-              x={aTo3x}
-              y={aTo3y}
-              w={130}
-              h={44}
-              label="A copy"
-              color={COLORS.blockBright}
-              opacity={0.85}
-            />
-          )}
-
-          {/* settled replicas */}
-          {repA >= 1 && (
-            <OrangeBlock
-              x={900}
-              y={640}
-              w={120}
-              h={36}
-              label="A copy"
-              color={COLORS.blockBright}
-            />
-          )}
-          {repB >= 1 && (
-            <OrangeBlock
-              x={1460}
-              y={640}
-              w={120}
-              h={36}
-              label="A copy"
-              color={COLORS.blockBright}
-            />
-          )}
-
-          {/* red X over DN1 */}
-          {fail > 0 && (
-            <g opacity={fail}>
-              <line
-                x1={240}
-                y1={540}
-                x2={460}
-                y2={660}
-                stroke={COLORS.alert}
-                strokeWidth={10}
-                strokeLinecap="round"
+          {/* Block A original */}
+          {fail < 0.85 && (
+            <g opacity={1 - fail * 0.5}>
+              <path
+                d={sketchRectPath(230, 640, 160, 55, 120, 5)}
+                fill={COLORS.block}
               />
-              <line
-                x1={460}
-                y1={540}
-                x2={240}
-                y2={660}
-                stroke={COLORS.alert}
-                strokeWidth={10}
-                strokeLinecap="round"
+              <HandText
+                x={310}
+                y={675}
+                text="Block A"
+                color={COLORS.white}
+                fontSize={24}
+                progress={1}
+                anchor="middle"
+              />
+            </g>
+          )}
+          <path d={sketchRectPath(870, 640, 140, 48, 121, 4)} fill={COLORS.block} />
+          <HandText x={940} y={672} text="Block B" color={COLORS.white} fontSize={22} progress={1} anchor="middle" />
+          <path d={sketchRectPath(1500, 640, 140, 48, 122, 4)} fill={COLORS.block} />
+          <HandText x={1570} y={672} text="Block C" color={COLORS.white} fontSize={22} progress={1} anchor="middle" />
+
+          {/* ghost replicas sliding */}
+          {repA > 0 && (
+            <g opacity={repA < 1 ? 0.85 : 1}>
+              <path
+                d={sketchRectPath(lerp(250, 900, Math.min(1, repA)), 700, 140, 44, 130, 4)}
+                fill={COLORS.blockBright}
+              />
+              <HandText
+                x={lerp(320, 970, Math.min(1, repA))}
+                y={730}
+                text="A copy"
+                color={COLORS.white}
+                fontSize={20}
+                progress={1}
+                anchor="middle"
+              />
+            </g>
+          )}
+          {repB > 0 && (
+            <g opacity={repB < 1 ? 0.85 : 1}>
+              <path
+                d={sketchRectPath(lerp(250, 1530, Math.min(1, repB)), 700, 140, 44, 131, 4)}
+                fill={COLORS.blockBright}
+              />
+              <HandText
+                x={lerp(320, 1600, Math.min(1, repB))}
+                y={730}
+                text="A copy"
+                color={COLORS.white}
+                fontSize={20}
+                progress={1}
+                anchor="middle"
               />
             </g>
           )}
 
-          {/* heartbeat: green then red break to DN1 */}
-          <line
-            x1={960}
-            y1={240}
-            x2={350}
-            y2={520}
-            stroke={fail > 0.3 ? COLORS.alert : COLORS.nameNodeGlow}
-            strokeWidth={fail > 0.3 ? 3 : 2}
-            strokeDasharray={fail > 0.5 ? "4 10" : "8 8"}
-            opacity={0.9}
+          {/* big handwritten X */}
+          {fail > 0 && (
+            <g opacity={fail}>
+              <DrawnPath
+                d={`M 200 580 L 460 720`}
+                color={COLORS.alert}
+                width={10}
+                progress={fail}
+                length={400}
+              />
+              <DrawnPath
+                d={`M 460 580 L 200 720`}
+                color={COLORS.alert}
+                width={10}
+                progress={fail}
+                length={400}
+              />
+              <HandText
+                x={330}
+                y={780}
+                text="DOWN"
+                color={COLORS.alert}
+                fontSize={32}
+                progress={fail}
+                anchor="middle"
+              />
+            </g>
+          )}
+
+          {/* heartbeat breaks */}
+          <DrawnPath
+            d={`M 960 300 Q 620 420 330 560`}
+            color={fail > 0.3 ? COLORS.alert : COLORS.nameNodeGlow}
+            width={fail > 0.3 ? 3.5 : 2.5}
+            progress={clamp01(frame, 40, 90)}
+            length={900}
+            dash={fail > 0.5 ? "4 12" : "10 8"}
           />
-          {/* reroute highlight to DN2 */}
-          <line
-            x1={960}
-            y1={240}
-            x2={910}
-            y2={520}
-            stroke={COLORS.success}
-            strokeWidth={4}
-            opacity={reroute}
+          <DrawnPath
+            d={`M 960 300 Q 980 420 960 560`}
+            color={COLORS.success}
+            width={4}
+            progress={reroute}
+            length={500}
           />
-          <text
-            x={1040}
-            y={400}
-            fill={COLORS.success}
-            fontSize={18}
-            fontFamily={`${FONT.body}, sans-serif`}
-            fontWeight={700}
-            opacity={reroute}
-          >
-            reroute → backup on Node 2
-          </text>
+          <HandText
+            x={1080}
+            y={430}
+            text="reroute → backup"
+            color={COLORS.success}
+            fontSize={26}
+            progress={reroute}
+            fontFamily={`${FONT.label}, cursive`}
+          />
+
+          <ActiveDrawingHand
+            jobs={[
+              {
+                progress: base,
+                point: pointOnRectPerimeter(770, 200, 380, 100, base),
+                color: COLORS.nameNode,
+              },
+              {
+                progress: repA,
+                point: {
+                  x: lerp(250, 900, Math.min(1, repA)) + 70,
+                  y: 722,
+                  angle: 0,
+                },
+                color: COLORS.blockBright,
+              },
+              {
+                progress: repB,
+                point: {
+                  x: lerp(250, 1530, Math.min(1, repB)) + 70,
+                  y: 722,
+                  angle: 0,
+                },
+                color: COLORS.blockBright,
+              },
+              {
+                progress: fail,
+                point: pointOnLine(200, 580, 460, 720, fail),
+                color: COLORS.alert,
+                scale: 1.1,
+              },
+              {
+                progress: reroute,
+                point: pointOnQuad(960, 300, 980, 420, 960, 560, reroute),
+                color: COLORS.success,
+              },
+            ]}
+          />
         </svg>
       </AbsoluteFill>
 
       <Caption
-        delay={500}
-        text="DN1 fails → heartbeat breaks red → NameNode highlights Block A backup on DN2."
+        delay={520}
+        text="Cross out DN1 — NameNode scribbles a new route to the yellow backup copy."
       />
     </SceneChrome>
   );
 };
 
-/** Scene 5 — Reading the Data (1:40–2:00) */
+/** Scene 5 — Reading */
 export const ReadDataScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
-  const ping = clamp(frame, 20, 70);
-  const mapBack = clamp(frame, 80, 140);
-  const pull = clamp(frame, 180, 360);
-  const merge = clamp(frame, 360, 480);
+  const base = clamp01(frame, 4, 45);
+  const ping = clamp01(frame, 30, 90);
+  const mapBack = clamp01(frame, 100, 170);
+  const pull = clamp01(frame, 200, 380);
+  const merge = clamp01(frame, 380, 500);
 
-  const client = { x: 120, y: 400 };
-  const nn = { x: 800, y: 140 };
+  const client = { x: 100, y: 400, w: 280, h: 130 };
+  const nn = { x: 780, y: 190, w: 360, h: 100 };
   const dns = [
-    { x: 520, y: 680, block: "A" },
-    { x: 900, y: 680, block: "B" },
-    { x: 1280, y: 680, block: "C" },
+    { x: 480, y: 700, w: 280, h: 110, block: "A" },
+    { x: 860, y: 700, w: 280, h: 110, block: "B" },
+    { x: 1240, y: 700, w: 280, h: 110, block: "C" },
   ];
 
   return (
     <SceneChrome
-      step="SCENE 5  ·  1:40–2:00"
+      step="scene 5 · 1:40–2:00"
       title="Reading the Data"
-      subtitle="Client asks for the routing map, then pulls blocks in parallel and reassembles the file."
+      subtitle="Ping for the map, then gather the orange pieces back into File.csv."
     >
-      <SoundCue src="sounds/whoosh.wav" from={20} volume={0.3} />
-      <SoundCue src="sounds/appear.wav" from={90} />
-      <SoundCue src="sounds/block.wav" from={200} />
-      <SoundCue src="sounds/block.wav" from={240} />
-      <SoundCue src="sounds/block.wav" from={280} />
-      <SoundCue src="sounds/success.wav" from={420} volume={0.5} />
+      <SoundCue src="sounds/whoosh.wav" from={25} volume={0.28} />
+      <SoundCue src="sounds/appear.wav" from={110} />
+      <SoundCue src="sounds/block.wav" from={220} />
+      <SoundCue src="sounds/block.wav" from={260} />
+      <SoundCue src="sounds/block.wav" from={300} />
+      <SoundCue src="sounds/success.wav" from={440} volume={0.5} />
 
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
-        <ServerBox
+        <SketchBox
           x={client.x}
           y={client.y}
-          w={240}
-          h={110}
-          fill={COLORS.client}
-          stroke={COLORS.clientSoft}
+          w={client.w}
+          h={client.h}
           label="Client App"
+          stroke={COLORS.client}
+          fill={COLORS.clientSoft}
+          seed={140}
+          progress={base}
+          fontSize={30}
         />
-        <ServerBox
+        <SketchBox
           x={nn.x}
           y={nn.y}
-          w={320}
-          h={90}
-          fill={COLORS.nameNode}
-          stroke={COLORS.nameNodeGlow}
+          w={nn.w}
+          h={nn.h}
           label="NameNode"
-          glow
+          stroke={COLORS.nameNode}
+          fill={COLORS.nameNodeSoft}
+          seed={141}
+          progress={base}
+          fontSize={34}
+          strokeWidth={4}
         />
 
-        {/* ping */}
-        <line
-          x1={client.x + 240}
-          y1={client.y + 30}
-          x2={nn.x}
-          y2={nn.y + 70}
-          stroke={COLORS.nameNodeGlow}
-          strokeWidth={3}
-          opacity={ping}
+        <DrawnPath
+          d={`M ${client.x + client.w} ${client.y + 35} Q 560 250 ${nn.x} ${nn.y + 70}`}
+          color={COLORS.nameNode}
+          width={3}
+          progress={ping}
+          length={850}
         />
-        <text
-          x={560}
-          y={280}
-          fill={COLORS.nameNode}
-          fontSize={16}
-          fontFamily={`${FONT.body}, sans-serif`}
-          fontWeight={600}
-          opacity={ping}
-        >
-          1. ping for locations
-        </text>
+        <HandText
+          x={540}
+          y={300}
+          text="1. ping…"
+          color={COLORS.nameNode}
+          fontSize={24}
+          progress={ping}
+          fontFamily={`${FONT.label}, cursive`}
+        />
 
-        {/* map panel flash + return */}
         <g opacity={mapBack}>
-          <rect
-            x={1220}
-            y={120}
-            width={260}
-            height={130}
-            rx={12}
+          <SketchBox
+            x={1260}
+            y={160}
+            w={280}
+            h={150}
+            label=""
+            stroke={COLORS.nameNode}
             fill={COLORS.nameNodeSoft}
-            stroke={COLORS.nameNodeGlow}
-            strokeWidth={2 + mapBack}
+            seed={142}
+            progress={mapBack}
+            labelProgress={0}
           />
-          <text
-            x={1350}
-            y={155}
-            textAnchor="middle"
-            fill={COLORS.nameNode}
-            fontSize={15}
-            fontFamily={`${FONT.mono}, monospace`}
-            fontWeight={700}
-          >
-            Routing Map
-          </text>
-          <text
-            x={1250}
-            y={190}
-            fill={COLORS.ink}
-            fontSize={16}
-            fontFamily={`${FONT.mono}, monospace`}
-          >
-            A → N2 · B → N2
-          </text>
-          <text
-            x={1250}
-            y={220}
-            fill={COLORS.ink}
-            fontSize={16}
-            fontFamily={`${FONT.mono}, monospace`}
-          >
-            C → N3
-          </text>
+          <HandText
+            x={1400}
+            y={210}
+            text="Routing Map"
+            color={COLORS.nameNode}
+            fontSize={26}
+            progress={mapBack}
+            anchor="middle"
+          />
+          <HandText
+            x={1300}
+            y={260}
+            text="A→N2  B→N2  C→N3"
+            color={COLORS.ink}
+            fontSize={22}
+            progress={clamp01(frame, 120, 170)}
+          />
         </g>
-        <line
-          x1={nn.x}
-          y1={nn.y + 80}
-          x2={client.x + 240}
-          y2={client.y + 50}
-          stroke={COLORS.nameNodeGlow}
-          strokeWidth={2}
-          strokeDasharray="6 4"
-          opacity={mapBack * 0.8}
-        />
 
         {dns.map((dn, i) => {
-          const t = clamp(frame, 180 + i * 15, 340);
-          const bx = lerp(dn.x + 80, client.x + 70, t);
-          const by = lerp(dn.y + 20, client.y + 120, t);
+          const t = clamp01(frame, 200 + i * 18, 350);
+          const bx = lerp(dn.x + 80, client.x + 80, t);
+          const by = lerp(dn.y + 20, client.y + 140, t);
           return (
             <g key={dn.block}>
-              <ServerBox
+              <SketchBox
                 x={dn.x}
                 y={dn.y}
-                w={260}
-                h={100}
-                fill={COLORS.dataNodeActive}
-                stroke={COLORS.dataNodeActiveSoft}
-                label={`DataNode`}
+                w={dn.w}
+                h={dn.h}
+                label="DataNode"
+                stroke={COLORS.dataNodeActive}
+                fill={COLORS.dataNodeActiveSoft}
+                seed={150 + i}
+                progress={base}
+                fontSize={28}
               />
-              {pull > 0 && merge < 0.9 && (
-                <OrangeBlock
-                  x={bx}
-                  y={by}
-                  w={90}
-                  h={40}
-                  label={dn.block}
-                  opacity={1 - merge * 0.5}
-                />
+              <DrawnPath
+                d={`M ${dn.x + 140} ${dn.y} Q ${(dn.x + client.x) / 2} ${560} ${client.x + 140} ${client.y + client.h}`}
+                color={COLORS.block}
+                width={2.5}
+                progress={t}
+                length={1000}
+                dash="8 7"
+              />
+              {pull > 0 && merge < 0.85 && (
+                <g opacity={1 - merge * 0.6}>
+                  <path
+                    d={sketchRectPath(bx, by, 90, 42, 160 + i, 4)}
+                    fill={COLORS.block}
+                  />
+                  <HandText
+                    x={bx + 45}
+                    y={by + 28}
+                    text={dn.block}
+                    color={COLORS.white}
+                    fontSize={22}
+                    progress={1}
+                    anchor="middle"
+                  />
+                </g>
               )}
-              <line
-                x1={dn.x + 130}
-                y1={dn.y}
-                x2={client.x + 120}
-                y2={client.y + 110}
-                stroke={COLORS.block}
-                strokeWidth={2}
-                strokeDasharray="8 6"
-                opacity={t * 0.45}
-              />
             </g>
           );
         })}
 
         {/* reassembled file */}
         <g opacity={merge}>
-          <rect
+          <SketchBox
             x={client.x}
-            y={client.y + 130}
-            width={240}
-            height={90}
-            rx={10}
-            fill={COLORS.block}
+            y={client.y + 150}
+            w={client.w}
+            h={100}
+            label=""
+            stroke={COLORS.block}
+            fill={COLORS.blockSoft}
+            seed={170}
+            progress={merge}
+            labelProgress={0}
+            strokeWidth={4}
           />
-          <text
-            x={client.x + 120}
-            y={client.y + 175}
-            textAnchor="middle"
-            fill={COLORS.white}
-            fontSize={22}
-            fontFamily={`${FONT.display}, sans-serif`}
-            fontWeight={700}
-          >
-            File.csv
-          </text>
-          <text
-            x={client.x + 120}
-            y={client.y + 200}
-            textAnchor="middle"
-            fill={COLORS.white}
-            fontSize={14}
-            fontFamily={`${FONT.mono}, monospace`}
-          >
-            reassembled
-          </text>
+          <HandText
+            x={client.x + client.w / 2}
+            y={client.y + 210}
+            text="File.csv ✓"
+            color={COLORS.block}
+            fontSize={34}
+            progress={merge}
+            anchor="middle"
+          />
         </g>
+
+        <ActiveDrawingHand
+          jobs={[
+            {
+              progress: base,
+              point: pointOnRectPerimeter(
+                client.x,
+                client.y,
+                client.w,
+                client.h,
+                base,
+              ),
+              color: COLORS.client,
+            },
+            {
+              progress: ping,
+              point: pointOnQuad(
+                client.x + client.w,
+                client.y + 35,
+                560,
+                250,
+                nn.x,
+                nn.y + 70,
+                ping,
+              ),
+              color: COLORS.nameNode,
+              scale: 0.9,
+            },
+            ...dns.map((dn, i) => {
+              const t = clamp01(frame, 200 + i * 18, 350);
+              return {
+                progress: t,
+                point: pointOnQuad(
+                  dn.x + 140,
+                  dn.y,
+                  (dn.x + client.x) / 2,
+                  560,
+                  client.x + 140,
+                  client.y + client.h,
+                  t,
+                ),
+                color: COLORS.block,
+                scale: 0.95,
+              };
+            }),
+            {
+              progress: merge,
+              point: pointOnRectPerimeter(
+                client.x,
+                client.y + 150,
+                client.w,
+                100,
+                merge,
+              ),
+              color: COLORS.block,
+            },
+          ]}
+        />
       </svg>
 
       <Caption
-        delay={400}
-        text="Blocks shoot out in parallel and merge back into the original File.csv at the Client."
+        delay={420}
+        text="Blocks race home in parallel and the file is rewritten as one piece."
       />
     </SceneChrome>
   );

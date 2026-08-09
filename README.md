@@ -1,6 +1,6 @@
 # Remotion Animations — HDFS Architecture
 
-Educational Remotion composition that animates **HDFS (Hadoop Distributed File System)** architecture from the technical storyboard: flat vector servers, deep-blue NameNode, gray→green DataNodes, and bright orange data blocks.
+Educational Remotion composition that animates **HDFS (Hadoop Distributed File System)** as a **handwritten whiteboard** story: sketchy pen-stroke boxes, letter-by-letter titles (Caveat / Architects Daughter / Kalam), deep-blue NameNode, gray→green DataNodes, and bright orange data blocks.
 
 **No video is committed in this repo.** Preview in Remotion Studio and render locally when ready.
 
@@ -42,8 +42,9 @@ Composition: **`HDFSHowItWorks`** — 1920×1080, 30 fps, **2:00** (3600 frames)
 ```
 src/
   HDFSAnimation.tsx              # main timeline
-  theme.ts                       # colors + scene frame ranges
-  scenes/StoryboardScenes.tsx    # five storyboard scenes
+  theme.ts                       # marker palette + scene frame ranges
+  scenes/StoryboardScenes.tsx    # five handwritten scenes
+  components/HandSketch.tsx      # wobbly boxes, draw-on strokes, hand text
   components/                    # chrome, sounds, SVG objects
 public/sounds/                   # WAV cues
 ```
