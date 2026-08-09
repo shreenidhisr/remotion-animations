@@ -13,6 +13,12 @@ import {
   sketchRectPath,
   wobble,
 } from "../components/HandSketch";
+import {
+  ActiveDrawingHand,
+  pointOnLine,
+  pointOnQuad,
+  pointOnRectPerimeter,
+} from "../components/DrawingHand";
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
@@ -121,11 +127,47 @@ export const ArchitectureSetupScene: React.FC = () => {
           anchor="middle"
           fontFamily={`${FONT.label}, cursive`}
         />
+
+        <ActiveDrawingHand
+          jobs={[
+            {
+              progress: nnDraw,
+              point: pointOnRectPerimeter(nn.x, nn.y, nn.w, nn.h, nnDraw),
+              color: COLORS.nameNode,
+            },
+            ...dns.map((dn, i) => {
+              const p = clamp01(frame, 70 + i * 18, 130 + i * 18) * dnDraw;
+              return {
+                progress: p,
+                point: pointOnRectPerimeter(dn.x, dn.y, dn.w, dn.h, p),
+                color: COLORS.dataNode,
+              };
+            }),
+            ...dns.map((dn, i) => {
+              const lineProgress = clamp01(frame, 150 + i * 12, 200 + i * 12) * lines;
+              const x2 = dn.x + dn.w / 2;
+              return {
+                progress: lineProgress,
+                point: pointOnQuad(
+                  nnCx,
+                  nnBottom,
+                  (nnCx + x2) / 2,
+                  (nnBottom + dn.y) / 2,
+                  x2,
+                  dn.y,
+                  lineProgress,
+                ),
+                color: COLORS.nameNodeGlow,
+                scale: 0.92,
+              };
+            }),
+          ]}
+        />
       </svg>
 
       <Caption
         delay={240}
-        text="Pen strokes draw the cluster; glowing dots keep checking who’s alive."
+        text="A real hand sketches the cluster; glowing dots keep checking who’s alive."
       />
     </SceneChrome>
   );
@@ -254,6 +296,41 @@ export const DataSplitScene: React.FC = () => {
               </g>
             );
           })}
+
+        <ActiveDrawingHand
+          jobs={[
+            {
+              progress: fileDraw,
+              point: pointOnRectPerimeter(file.x, file.y, file.w, file.h, fileDraw),
+              color: COLORS.block,
+            },
+            {
+              progress: slice,
+              point: pointOnLine(
+                file.x + file.w / 2,
+                file.y - 20,
+                file.x + file.w / 2 + wobble(9, 4).dx,
+                file.y + file.h + 20,
+                slice,
+              ),
+              color: COLORS.ink,
+              scale: 0.95,
+            },
+            ...blocks.map((b, i) => {
+              const gap = 36 + split * 40;
+              const x =
+                420 +
+                blocks.slice(0, i).reduce((a, x) => a + x.w, 0) +
+                i * gap;
+              const p = clamp01(frame, 190 + i * 20, 250 + i * 20);
+              return {
+                progress: p,
+                point: pointOnRectPerimeter(x, 420, b.w, 180, p),
+                color: COLORS.block,
+              };
+            }),
+          ]}
+        />
       </svg>
 
       <Caption
@@ -472,6 +549,63 @@ export const WriteProcessScene: React.FC = () => {
             </g>
           );
         })}
+
+        <ActiveDrawingHand
+          jobs={[
+            {
+              progress: clientDraw,
+              point: pointOnRectPerimeter(
+                client.x,
+                client.y,
+                client.w,
+                client.h,
+                clientDraw,
+              ),
+              color: COLORS.client,
+            },
+            {
+              progress: nnDraw,
+              point: pointOnRectPerimeter(nn.x, nn.y, nn.w, nn.h, nnDraw),
+              color: COLORS.nameNode,
+            },
+            {
+              progress: meta,
+              point: pointOnQuad(
+                client.x + client.w,
+                client.y + 30,
+                560,
+                260,
+                nn.x,
+                nn.y + 70,
+                meta,
+              ),
+              color: COLORS.nameNode,
+              scale: 0.9,
+            },
+            {
+              progress: panel,
+              point: pointOnRectPerimeter(1240, 170, 300, 200, panel),
+              color: COLORS.nameNode,
+            },
+            ...dns.map((dn, i) => {
+              const t = clamp01(frame, 270 + i * 45, 390 + i * 45);
+              return {
+                progress: t,
+                point: pointOnQuad(
+                  client.x + 130,
+                  client.y + client.h,
+                  (client.x + dn.x) / 2,
+                  600 + i * 20,
+                  dn.x + 150,
+                  dn.y,
+                  t,
+                ),
+                color: COLORS.block,
+                scale: 0.95,
+              };
+            }),
+          ]}
+        />
       </svg>
 
       <Caption
@@ -694,6 +828,45 @@ export const FaultToleranceScene: React.FC = () => {
             progress={reroute}
             fontFamily={`${FONT.label}, cursive`}
           />
+
+          <ActiveDrawingHand
+            jobs={[
+              {
+                progress: base,
+                point: pointOnRectPerimeter(770, 200, 380, 100, base),
+                color: COLORS.nameNode,
+              },
+              {
+                progress: repA,
+                point: {
+                  x: lerp(250, 900, Math.min(1, repA)) + 70,
+                  y: 722,
+                  angle: 0,
+                },
+                color: COLORS.blockBright,
+              },
+              {
+                progress: repB,
+                point: {
+                  x: lerp(250, 1530, Math.min(1, repB)) + 70,
+                  y: 722,
+                  angle: 0,
+                },
+                color: COLORS.blockBright,
+              },
+              {
+                progress: fail,
+                point: pointOnLine(200, 580, 460, 720, fail),
+                color: COLORS.alert,
+                scale: 1.1,
+              },
+              {
+                progress: reroute,
+                point: pointOnQuad(960, 300, 980, 420, 960, 560, reroute),
+                color: COLORS.success,
+              },
+            ]}
+          />
         </svg>
       </AbsoluteFill>
 
@@ -884,6 +1057,64 @@ export const ReadDataScene: React.FC = () => {
             anchor="middle"
           />
         </g>
+
+        <ActiveDrawingHand
+          jobs={[
+            {
+              progress: base,
+              point: pointOnRectPerimeter(
+                client.x,
+                client.y,
+                client.w,
+                client.h,
+                base,
+              ),
+              color: COLORS.client,
+            },
+            {
+              progress: ping,
+              point: pointOnQuad(
+                client.x + client.w,
+                client.y + 35,
+                560,
+                250,
+                nn.x,
+                nn.y + 70,
+                ping,
+              ),
+              color: COLORS.nameNode,
+              scale: 0.9,
+            },
+            ...dns.map((dn, i) => {
+              const t = clamp01(frame, 200 + i * 18, 350);
+              return {
+                progress: t,
+                point: pointOnQuad(
+                  dn.x + 140,
+                  dn.y,
+                  (dn.x + client.x) / 2,
+                  560,
+                  client.x + 140,
+                  client.y + client.h,
+                  t,
+                ),
+                color: COLORS.block,
+                scale: 0.95,
+              };
+            }),
+            {
+              progress: merge,
+              point: pointOnRectPerimeter(
+                client.x,
+                client.y + 150,
+                client.w,
+                100,
+                merge,
+              ),
+              color: COLORS.block,
+            },
+          ]}
+        />
       </svg>
 
       <Caption

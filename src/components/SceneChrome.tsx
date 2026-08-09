@@ -8,6 +8,7 @@ import {
 } from "remotion";
 import { COLORS, FONT } from "../theme";
 import { HandText, PaperBackdrop, ScribbleLine, clamp01 } from "./HandSketch";
+import { HandWithMarker, isDrawing } from "./DrawingHand";
 
 /** Soft fade + slide for scene chrome */
 export const FadeSlide: React.FC<{
@@ -59,6 +60,11 @@ export const SceneChrome: React.FC<{
   const subProgress = clamp01(frame, 18, 48);
   const scribble = clamp01(frame, 22, 45);
 
+  const titleWidth = Math.min(720, title.length * 22);
+  const handX = 56 + titleProgress * titleWidth;
+  const showTitleHand = isDrawing(titleProgress);
+  const showScribbleHand = isDrawing(scribble) && titleProgress > 0.85;
+
   return (
     <AbsoluteFill
       style={{
@@ -70,7 +76,12 @@ export const SceneChrome: React.FC<{
       <svg
         width={1920}
         height={1080}
-        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          zIndex: 4,
+        }}
       >
         <PaperBackdrop />
         <HandText
@@ -110,6 +121,29 @@ export const SceneChrome: React.FC<{
             fontFamily={`${FONT.body}, cursive`}
           />
         ) : null}
+
+        {showTitleHand && (
+          <HandWithMarker
+            x={handX}
+            y={100}
+            progress={titleProgress}
+            markerColor={COLORS.ink}
+            angle={10}
+            scale={0.85}
+            visible
+          />
+        )}
+        {showScribbleHand && (
+          <HandWithMarker
+            x={56 + scribble * Math.min(420, title.length * 18)}
+            y={124}
+            progress={scribble}
+            markerColor={COLORS.nameNode}
+            angle={5}
+            scale={0.8}
+            visible
+          />
+        )}
       </svg>
       <div style={{ position: "absolute", inset: 0, zIndex: 1 }}>{children}</div>
     </AbsoluteFill>
@@ -123,11 +157,17 @@ export const Caption: React.FC<{
   const frame = useCurrentFrame();
   const progress = clamp01(frame, delay, delay + 36);
   if (progress <= 0) return null;
+  const handX = 72 + progress * Math.min(900, text.length * 12);
   return (
     <svg
       width={1920}
       height={1080}
-      style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none" }}
+      style={{
+        position: "absolute",
+        inset: 0,
+        zIndex: 5,
+        pointerEvents: "none",
+      }}
     >
       <rect
         x={48}
@@ -149,6 +189,17 @@ export const Caption: React.FC<{
         progress={progress}
         fontFamily={`${FONT.body}, cursive`}
       />
+      {isDrawing(progress) && (
+        <HandWithMarker
+          x={handX}
+          y={1000}
+          progress={progress}
+          markerColor={COLORS.ink}
+          angle={8}
+          scale={0.75}
+          visible
+        />
+      )}
     </svg>
   );
 };
