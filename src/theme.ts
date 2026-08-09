@@ -1,22 +1,36 @@
 export const COLORS = {
-  bg: "#F5F5F3",
-  bgSoft: "#EFEFEB",
-  ink: "#1A1A1A",
-  muted: "#5C5C5C",
-  line: "#D4D4D0",
-  client: "#2563EB",
-  clientSoft: "#DBEAFE",
-  nameNode: "#0F766E",
-  nameNodeSoft: "#CCFBF1",
-  dataNode: "#C2410C",
-  dataNodeSoft: "#FFEDD5",
-  blockA: "#7C3AED",
-  blockB: "#DB2777",
-  blockC: "#0891B2",
-  replica: "#CA8A04",
-  success: "#15803D",
+  bg: "#F7F8FA",
+  bgSoft: "#EEF1F5",
+  ink: "#111827",
+  muted: "#6B7280",
+  line: "#D1D5DB",
+  /** NameNode — deep blue (authority / index) */
+  nameNode: "#1E3A8A",
+  nameNodeSoft: "#DBEAFE",
+  nameNodeGlow: "#3B82F6",
+  /** DataNodes — neutral gray; green when active */
+  dataNode: "#6B7280",
+  dataNodeSoft: "#E5E7EB",
+  dataNodeActive: "#16A34A",
+  dataNodeActiveSoft: "#DCFCE7",
+  /** Data blocks — bright orange / yellow for eye tracking */
+  block: "#F97316",
+  blockBright: "#FBBF24",
+  blockSoft: "#FFEDD5",
+  /** Client */
+  client: "#5B21B6",
+  clientSoft: "#EDE9FE",
+  /** Alerts / failure */
   alert: "#DC2626",
+  alertSoft: "#FEE2E2",
+  success: "#15803D",
   white: "#FFFFFF",
+  // legacy aliases used by older object helpers
+  clientSoftLegacy: "#EDE9FE",
+  blockA: "#F97316",
+  blockB: "#FB923C",
+  blockC: "#FBBF24",
+  replica: "#FBBF24",
 } as const;
 
 export const FONT = {
@@ -25,19 +39,21 @@ export const FONT = {
   mono: "IBM Plex Mono",
 } as const;
 
-/** 30 fps timeline helpers */
+/** 30 fps timeline — matches storyboard 0:00–2:00 */
 export const FPS = 30;
 
 export const SCENE = {
-  title: { start: 0, duration: 90 },
-  glossary: { start: 90, duration: 240 },
-  architecture: { start: 330, duration: 210 },
-  write: { start: 540, duration: 390 },
-  replicate: { start: 930, duration: 240 },
-  read: { start: 1170, duration: 300 },
-  fault: { start: 1470, duration: 270 },
-  summary: { start: 1740, duration: 150 },
+  /** Scene 1: Architecture Setup */
+  architecture: { start: 0, duration: 600 }, // 0:00–0:20
+  /** Scene 2: The Data Split */
+  split: { start: 600, duration: 600 }, // 0:20–0:40
+  /** Scene 3: The Write Process */
+  write: { start: 1200, duration: 900 }, // 0:40–1:10
+  /** Scene 4: Fault Tolerance via Replication */
+  fault: { start: 2100, duration: 900 }, // 1:10–1:40
+  /** Scene 5: Reading the Data */
+  read: { start: 3000, duration: 600 }, // 1:40–2:00
 } as const;
 
 export const TOTAL_FRAMES =
-  SCENE.summary.start + SCENE.summary.duration; // 1890 ≈ 63s
+  SCENE.read.start + SCENE.read.duration; // 3600 = 2:00
