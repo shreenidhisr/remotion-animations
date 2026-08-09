@@ -1,8 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Sequence } from "remotion";
-import { loadFont as loadCaveat } from "@remotion/google-fonts/Caveat";
-import { loadFont as loadArchitects } from "@remotion/google-fonts/ArchitectsDaughter";
-import { loadFont as loadKalam } from "@remotion/google-fonts/Kalam";
+import { loadFont as loadOutfit } from "@remotion/google-fonts/Outfit";
+import { loadFont as loadPlex } from "@remotion/google-fonts/IBMPlexSans";
+import { loadFont as loadPlexMono } from "@remotion/google-fonts/IBMPlexMono";
 import { COLORS, SCENE } from "./theme";
 import { SceneFade } from "./components/SceneChrome";
 import {
@@ -13,18 +13,18 @@ import {
   WriteProcessScene,
 } from "./scenes/StoryboardScenes";
 
-loadCaveat("normal", {
-  weights: ["400", "500", "600", "700"],
+loadOutfit("normal", {
+  weights: ["600", "700"],
   subsets: ["latin"],
   ignoreTooManyRequestsWarning: true,
 });
-loadArchitects("normal", {
-  weights: ["400"],
+loadPlex("normal", {
+  weights: ["400", "600"],
   subsets: ["latin"],
   ignoreTooManyRequestsWarning: true,
 });
-loadKalam("normal", {
-  weights: ["400", "700"],
+loadPlexMono("normal", {
+  weights: ["600", "700"],
   subsets: ["latin"],
   ignoreTooManyRequestsWarning: true,
 });

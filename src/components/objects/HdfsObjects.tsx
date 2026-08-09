@@ -117,7 +117,7 @@ export const NameNodeObject: React.FC<Props & { pulse?: number }> = ({
 
 /** DataNode — worker that stores actual block bytes on disk */
 export const DataNodeObject: React.FC<
-  Props & { failed?: boolean; index?: number }
+  Props & { failed?: boolean; active?: boolean; index?: number }
 > = ({
   x = 0,
   y = 0,
@@ -126,10 +126,19 @@ export const DataNodeObject: React.FC<
   label,
   highlight,
   failed,
+  active,
   index = 1,
 }) => {
-  const stroke = failed ? COLORS.alert : COLORS.dataNode;
-  const fill = failed ? "#FEE2E2" : COLORS.dataNodeSoft;
+  const stroke = failed
+    ? COLORS.alert
+    : active
+      ? COLORS.dataNodeActive
+      : COLORS.dataNode;
+  const fill = failed
+    ? "#FEE2E2"
+    : active
+      ? COLORS.dataNodeActiveSoft
+      : COLORS.dataNodeSoft;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
       <rect
@@ -140,26 +149,68 @@ export const DataNodeObject: React.FC<
         rx={10}
         fill={fill}
         stroke={stroke}
-        strokeWidth={highlight ? 3.5 : 2}
+        strokeWidth={highlight || active ? 3.5 : 2}
         strokeDasharray={failed ? "6 4" : undefined}
       />
       {/* disk platters */}
-      <ellipse cx={60} cy={40} rx={28} ry={10} fill={COLORS.white} stroke={stroke} strokeWidth={1.5} />
-      <ellipse cx={60} cy={52} rx={28} ry={10} fill={COLORS.white} stroke={stroke} strokeWidth={1.5} />
-      <ellipse cx={60} cy={64} rx={28} ry={10} fill={COLORS.white} stroke={stroke} strokeWidth={1.5} />
+      <ellipse
+        cx={60}
+        cy={40}
+        rx={28}
+        ry={10}
+        fill={COLORS.white}
+        stroke={stroke}
+        strokeWidth={1.5}
+      />
+      <ellipse
+        cx={60}
+        cy={52}
+        rx={28}
+        ry={10}
+        fill={COLORS.white}
+        stroke={stroke}
+        strokeWidth={1.5}
+      />
+      <ellipse
+        cx={60}
+        cy={64}
+        rx={28}
+        ry={10}
+        fill={COLORS.white}
+        stroke={stroke}
+        strokeWidth={1.5}
+      />
       <circle cx={60} cy={40} r={4} fill={stroke} />
       <circle cx={60} cy={52} r={4} fill={stroke} />
       <circle cx={60} cy={64} r={4} fill={stroke} />
       {failed && (
         <g>
-          <line x1={28} y1={28} x2={92} y2={78} stroke={COLORS.alert} strokeWidth={3} />
-          <line x1={92} y1={28} x2={28} y2={78} stroke={COLORS.alert} strokeWidth={3} />
+          <line
+            x1={28}
+            y1={28}
+            x2={92}
+            y2={78}
+            stroke={COLORS.alert}
+            strokeWidth={3}
+          />
+          <line
+            x1={92}
+            y1={28}
+            x2={28}
+            y2={78}
+            stroke={COLORS.alert}
+            strokeWidth={3}
+          />
         </g>
+      )}
+      {active && !failed && (
+        <circle cx={96} cy={20} r={6} fill={COLORS.dataNodeActive} />
       )}
       <Label text={label === undefined ? `DataNode ${index}` : label} />
     </g>
   );
 };
+
 
 type BlockProps = Props & {
   color?: string;
