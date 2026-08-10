@@ -87,7 +87,6 @@ export const PitchScene: React.FC = () => {
 
   return (
     <SceneChrome
-      step="PART 1  ·  THE HOOK"
       title="Your 'Up Next' queue at a party"
       subtitle="Everyone adds songs on the fly — no freeze, no fixed size."
     >
@@ -343,7 +342,6 @@ export const ArraysVsScene: React.FC = () => {
 
   return (
     <SceneChrome
-      step="PART 2  ·  THE WHY"
       title="Arrays vs. Linked Lists"
       subtitle="CD mixtape (fixed) vs. streaming queue (flexible pointers)."
     >
@@ -693,7 +691,6 @@ export const NodeStructureScene: React.FC = () => {
 
   return (
     <SceneChrome
-      step="PART 3  ·  THE WHAT"
       title="The Node — two jobs, one struct"
       subtitle="Song Data on the left. Next Pointer on the right."
     >
