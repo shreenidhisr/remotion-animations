@@ -3,6 +3,14 @@ import { COLORS, FONT, FPS } from "./theme";
 /** Search animation palette */
 export const SEARCH = {
   ...COLORS,
+  /** 3Blue1Brown channel intro */
+  b1bBg: "#1c1c1c",
+  b1bInk: "#F3F4F6",
+  b1bMuted: "#9CA3AF",
+  b1bBlue1: "#4A90D9",
+  b1bBlue2: "#5BA3E8",
+  b1bBlue3: "#6BB5F0",
+  b1bBrown: "#C9A227",
   /** Unvisited cell */
   cell: "#E5E7EB",
   cellInk: "#374151",

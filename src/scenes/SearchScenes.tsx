@@ -24,42 +24,40 @@ import {
   TargetBadge,
   type CellState,
 } from "../components/objects/SearchObjects";
+import { ChannelIntroBlock } from "../components/objects/ThreeBlueOneBrownLogo";
 
-/** Scene 1 — Welcome */
+/** Scene 1 — 3Blue1Brown-style channel welcome */
 export const WelcomeScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const title = spring({
-    frame: frame - 8,
+  const chipsSpring = spring({
+    frame: frame - 110,
     fps,
-    config: { damping: 16, stiffness: 90 },
-  });
-  const sub = clamp01(frame, 40, 70);
-  const cards = clamp01(frame, 90, 130);
-  const lineW = interpolate(frame, [50, 90], [0, 320], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+    config: { damping: 16, stiffness: 100 },
   });
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: SEARCH.bg,
+        backgroundColor: SEARCH.b1bBg,
         fontFamily: `${FONT.body}, sans-serif`,
-        color: SEARCH.ink,
+        color: SEARCH.b1bInk,
       }}
     >
       <div
         style={{
           position: "absolute",
           inset: 0,
-          backgroundImage: `radial-gradient(circle at 25% 20%, ${SEARCH.activeSoft}88, transparent 45%), radial-gradient(circle at 75% 80%, ${SEARCH.targetSoft}99, transparent 42%)`,
+          backgroundImage: `radial-gradient(circle at 30% 25%, ${SEARCH.b1bBlue1}18, transparent 50%), radial-gradient(circle at 70% 75%, ${SEARCH.b1bBrown}14, transparent 45%)`,
           pointerEvents: "none",
         }}
       />
-      <SoundCue src="sounds/appear.wav" from={6} />
-      <SoundCue src="sounds/whoosh.wav" from={40} volume={0.3} />
+      <SoundCue src="sounds/appear.wav" from={4} />
+      <SoundCue src="sounds/appear.wav" from={12} />
+      <SoundCue src="sounds/appear.wav" from={20} />
+      <SoundCue src="sounds/appear.wav" from={30} volume={0.55} />
+      <SoundCue src="sounds/whoosh.wav" from={55} volume={0.28} />
 
       <div
         style={{
@@ -72,83 +70,35 @@ export const WelcomeScene: React.FC = () => {
           padding: "0 80px",
         }}
       >
-        <div
-          style={{
-            fontFamily: `${FONT.mono}, monospace`,
-            fontSize: 16,
-            letterSpacing: 3,
-            color: SEARCH.muted,
-            marginBottom: 20,
-            opacity: interpolate(title, [0, 1], [0, 1]),
-          }}
-        >
-          WELCOME TO THE CHANNEL
-        </div>
-        <h1
-          style={{
-            margin: 0,
-            fontFamily: `${FONT.display}, sans-serif`,
-            fontSize: 72,
-            fontWeight: 700,
-            letterSpacing: -1.5,
-            textAlign: "center",
-            lineHeight: 1.05,
-            transform: `translateY(${interpolate(title, [0, 1], [36, 0])}px)`,
-            opacity: interpolate(title, [0, 1], [0, 1]),
-          }}
-        >
-          Understanding Search
-        </h1>
-        <div
-          style={{
-            width: lineW,
-            height: 4,
-            background: SEARCH.active,
-            borderRadius: 2,
-            marginTop: 28,
-            marginBottom: 28,
-          }}
+        <ChannelIntroBlock
+          topic="Understanding Search"
+          subtitle="Build intuition first — then write it in C."
         />
-        <p
-          style={{
-            margin: 0,
-            fontSize: 26,
-            color: SEARCH.muted,
-            textAlign: "center",
-            maxWidth: 820,
-            lineHeight: 1.45,
-            opacity: sub,
-            transform: `translateY(${interpolate(sub, [0, 1], [20, 0])}px)`,
-          }}
-        >
-          How do we find one value inside a list? Today we build intuition first —
-          then write it in C.
-        </p>
 
         <div
           style={{
             display: "flex",
-            gap: 20,
-            marginTop: 48,
-            opacity: cards,
-            transform: `translateY(${interpolate(cards, [0, 1], [24, 0])}px)`,
+            gap: 16,
+            marginTop: 40,
+            opacity: interpolate(chipsSpring, [0, 1], [0, 1]),
+            transform: `translateY(${interpolate(chipsSpring, [0, 1], [20, 0])}px)`,
           }}
         >
           {[
-            { t: "Build intuition", c: SEARCH.active },
-            { t: "Linear search", c: SEARCH.target },
-            { t: "Binary search", c: SEARCH.mid },
+            { t: "Intuition", c: SEARCH.b1bBlue2 },
+            { t: "Linear search", c: SEARCH.b1bBlue3 },
+            { t: "Binary search", c: SEARCH.b1bBrown },
           ].map((item) => (
             <div
               key={item.t}
               style={{
-                background: SEARCH.white,
-                border: `2px solid ${item.c}`,
-                borderRadius: 14,
-                padding: "14px 22px",
+                background: "rgba(255,255,255,0.04)",
+                border: `1.5px solid ${item.c}`,
+                borderRadius: 999,
+                padding: "10px 20px",
                 fontFamily: `${FONT.mono}, monospace`,
-                fontWeight: 700,
-                fontSize: 15,
+                fontWeight: 600,
+                fontSize: 14,
                 color: item.c,
               }}
             >
