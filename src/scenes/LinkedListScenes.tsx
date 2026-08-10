@@ -679,9 +679,6 @@ export const NodeStructureScene: React.FC = () => {
     config: { damping: 16, stiffness: 90 },
   });
 
-  const nodeX = 200;
-  const nodeY = 200;
-
   const chainNodes = [
     { id: 104, addr: "0x7FFF5A40", next: "0x7FFF6B20" },
     { id: 217, addr: "0x7FFF6B20", next: "0x7FFF8C10" },
@@ -707,48 +704,57 @@ export const NodeStructureScene: React.FC = () => {
 
       <AbsoluteFill
         style={{
-          top: 148,
-          padding: "0 56px",
-          display: "flex",
-          gap: 24,
+          top: 150,
+          left: 56,
+          right: 56,
+          bottom: 40,
+          display: "grid",
+          gridTemplateColumns: "1fr 420px",
+          gap: 32,
+          alignItems: "start",
         }}
       >
         {/* Left: visual diagram */}
-        <div style={{ flex: 1.1, position: "relative" }}>
+        <div
+          style={{
+            minWidth: 0,
+            opacity: interpolate(diagramIn, [0, 1], [0, 1]),
+          }}
+        >
           <svg
             width="100%"
-            height={720}
-            viewBox="0 0 900 720"
-            style={{ opacity: interpolate(diagramIn, [0, 1], [0, 1]) }}
+            height={560}
+            viewBox="0 0 980 560"
+            preserveAspectRatio="xMidYMid meet"
           >
             <LLDefs />
 
-            {/* Large annotated node */}
+            {/* Large annotated node — centered in left column */}
             <LinkedNode
-              x={nodeX}
-              y={nodeY}
+              x={300}
+              y={40}
               trackId={104}
               addr="0x7FFF5A40"
               nextAddr="0x7FFF6B20"
               highlight={beat.highlight}
-              scale={1.1}
+              scale={1}
             />
 
             {/* Annotation arrows */}
             {beat.highlight === "data" || beat.highlight === "both" ? (
               <g opacity={clamp01(frame, 350, 400)}>
                 <line
-                  x1={nodeX + 70}
-                  y1={nodeY - 30}
-                  x2={nodeX + 70}
-                  y2={nodeY - 8}
+                  x1={370}
+                  y1={18}
+                  x2={370}
+                  y2={32}
                   stroke={LL.dataHalf}
                   strokeWidth={2}
                   markerEnd="url(#ptrArrow)"
                 />
                 <text
-                  x={nodeX + 70}
-                  y={nodeY - 38}
+                  x={370}
+                  y={12}
                   textAnchor="middle"
                   fill={LL.dataHalf}
                   fontSize={13}
@@ -763,16 +769,16 @@ export const NodeStructureScene: React.FC = () => {
             {beat.highlight === "ptr" || beat.highlight === "both" ? (
               <g opacity={clamp01(frame, 600, 650)}>
                 <line
-                  x1={nodeX + 210}
-                  y1={nodeY - 30}
-                  x2={nodeX + 210}
-                  y2={nodeY - 8}
+                  x1={510}
+                  y1={18}
+                  x2={510}
+                  y2={32}
                   stroke={LL.ptrHalf}
                   strokeWidth={2}
                 />
                 <text
-                  x={nodeX + 210}
-                  y={nodeY - 38}
+                  x={510}
+                  y={12}
                   textAnchor="middle"
                   fill={LL.ptrHalf}
                   fontSize={13}
@@ -786,8 +792,8 @@ export const NodeStructureScene: React.FC = () => {
 
             {/* Mini chain below */}
             <text
-              x={450}
-              y={380}
+              x={490}
+              y={175}
               textAnchor="middle"
               fill={LL.muted}
               fontSize={14}
@@ -799,15 +805,15 @@ export const NodeStructureScene: React.FC = () => {
             </text>
 
             <HeadPointer
-              x={80}
-              y={430}
+              x={120}
+              y={210}
               addr="0x7FFF5A40"
               opacity={chainProgress[0]}
             />
 
             {chainNodes.map((n, i) => {
-              const cx = 180 + i * 260;
-              const cy = 460;
+              const cx = 200 + i * 250;
+              const cy = 230;
               return (
                 <g key={n.id} opacity={chainProgress[i]}>
                   <LinkedNode
@@ -817,14 +823,14 @@ export const NodeStructureScene: React.FC = () => {
                     addr={n.addr}
                     nextAddr={n.next === "NULL" ? null : n.next}
                     highlight="none"
-                    scale={0.75}
+                    scale={0.68}
                     showLabels={false}
                   />
                   {i < chainNodes.length - 1 ? (
                     <HorizontalPtr
-                      x1={cx + 210}
-                      y={cy + 40}
-                      x2={cx + 260}
+                      x1={cx + 190}
+                      y={cy + 36}
+                      x2={cx + 250}
                       progress={chainProgress[i]}
                     />
                   ) : null}
@@ -835,9 +841,9 @@ export const NodeStructureScene: React.FC = () => {
             {/* Memory layout callout */}
             <g opacity={clamp01(frame, 700, 800)}>
               <rect
-                x={60}
-                y={600}
-                width={780}
+                x={80}
+                y={390}
+                width={820}
                 height={90}
                 rx={12}
                 fill={LL.heap}
@@ -845,8 +851,8 @@ export const NodeStructureScene: React.FC = () => {
                 strokeWidth={1}
               />
               <text
-                x={80}
-                y={630}
+                x={100}
+                y={420}
                 fill={LL.heapAddr}
                 fontSize={12}
                 fontFamily={`${FONT.mono}, monospace`}
@@ -854,8 +860,8 @@ export const NodeStructureScene: React.FC = () => {
                 sizeof(struct Node) = 16 bytes (8-byte int + 8-byte pointer on x86-64)
               </text>
               <text
-                x={80}
-                y={655}
+                x={100}
+                y={445}
                 fill={LL.codeAccent}
                 fontSize={12}
                 fontFamily={`${FONT.mono}, monospace`}
@@ -863,8 +869,8 @@ export const NodeStructureScene: React.FC = () => {
                 Node* head = malloc(sizeof(struct Node));  // heap allocation
               </text>
               <text
-                x={80}
-                y={678}
+                x={100}
+                y={468}
                 fill={LL.spotify}
                 fontSize={12}
                 fontFamily={`${FONT.mono}, monospace`}
@@ -875,19 +881,37 @@ export const NodeStructureScene: React.FC = () => {
           </svg>
         </div>
 
-        {/* Right: C code panel */}
-        <div style={{ flex: 0.9, paddingTop: 8 }}>
+        {/* Right: C code panel + walkthrough */}
+        <div
+          style={{
+            width: 420,
+            flexShrink: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 16,
+          }}
+        >
           <FadeSlide delay={20}>
             <div
               style={{
                 background: LL.codeBg,
                 borderRadius: 18,
-                padding: "22px 20px",
+                padding: "20px 18px",
                 boxShadow: "0 18px 40px rgba(15,23,42,0.3)",
                 fontFamily: `${FONT.mono}, monospace`,
-                marginBottom: 20,
               }}
             >
+              <div
+                style={{
+                  fontSize: 11,
+                  color: LL.codeComment,
+                  letterSpacing: 1.2,
+                  marginBottom: 12,
+                  fontWeight: 600,
+                }}
+              >
+                node.c
+              </div>
               {NODE_CODE.map((line, i) => {
                 const active = beat.lines.includes(i);
                 const color =
@@ -912,8 +936,8 @@ export const NodeStructureScene: React.FC = () => {
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      minHeight: 30,
-                      padding: "2px 10px",
+                      minHeight: 28,
+                      padding: "2px 8px",
                       borderRadius: 7,
                       background: active ? "rgba(56,189,248,0.12)" : "transparent",
                       borderLeft: active
@@ -921,13 +945,13 @@ export const NodeStructureScene: React.FC = () => {
                         : "3px solid transparent",
                     }}
                   >
-                    <span style={{ width: 28, color: "#64748B", fontSize: 12 }}>
+                    <span style={{ width: 24, color: "#64748B", fontSize: 11 }}>
                       {line.kind === "blank" ? "" : i + 1}
                     </span>
                     <span
                       style={{
                         color,
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: active ? 700 : 500,
                         whiteSpace: "pre",
                       }}
@@ -946,17 +970,17 @@ export const NodeStructureScene: React.FC = () => {
                 background: LL.white,
                 border: `2px solid ${LL.list}`,
                 borderRadius: 18,
-                padding: "20px 24px",
+                padding: "18px 20px",
                 boxShadow: "0 12px 28px rgba(0,0,0,0.06)",
               }}
             >
               <div
                 style={{
                   fontFamily: `${FONT.mono}, monospace`,
-                  fontSize: 13,
+                  fontSize: 12,
                   color: LL.list,
                   fontWeight: 700,
-                  marginBottom: 10,
+                  marginBottom: 8,
                 }}
               >
                 WALKTHROUGH
@@ -964,7 +988,7 @@ export const NodeStructureScene: React.FC = () => {
               <div
                 style={{
                   fontFamily: `${FONT.display}, sans-serif`,
-                  fontSize: 22,
+                  fontSize: 19,
                   fontWeight: 700,
                   lineHeight: 1.35,
                 }}
